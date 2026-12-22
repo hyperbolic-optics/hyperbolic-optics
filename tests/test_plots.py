@@ -16,7 +16,9 @@ matplotlib.use("Agg")
 from hyperbolic_optics.mueller import Mueller  # noqa: E402
 from hyperbolic_optics.plots import (  # noqa: E402
     plot_kx_frequency,
+    plot_map,
     plot_poincare_sphere,
+    styled_axes,
 )
 from hyperbolic_optics.structure import Structure  # noqa: E402
 
@@ -97,3 +99,23 @@ class TestPoincareColouring:
     def test_colour_by_nothing(self):
         _, stokes = self._stokes()
         plot_poincare_sphere(stokes, save_name=None)
+
+
+class TestArrayPlots:
+    """The array-based helpers the JAX and gdsfactory examples use."""
+
+    def test_map_renders_and_keeps_the_guard(self, tmp_path, monkeypatch):
+        from hyperbolic_optics import plots
+
+        monkeypatch.setitem(plots.CONFIG["PLOT"], "SAVE_PATH", tmp_path)
+        x, y = np.linspace(0, 180, 7), np.linspace(850, 1000, 5)
+        plot_map(x, y, np.random.default_rng(0).random((5, 7)), "angle", vmax=0.5,
+                 cmap="PuRd", save_name="map")  # fmt: skip
+        assert (tmp_path / "map.png").exists()
+        with pytest.raises(ValueError, match="RGB"):
+            plot_map(x, y, np.zeros((5, 7, 3)), "angle")
+
+    def test_styled_axes_labels_the_panel(self):
+        fig, ax = styled_axes("b")
+        assert any(text.get_text() == "(b)" for text in ax.texts)
+        matplotlib.pyplot.close(fig)

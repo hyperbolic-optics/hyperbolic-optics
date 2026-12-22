@@ -72,12 +72,37 @@ planar.mueller().shape      # (1, 3, 2, 4, 4): [wavelength, angle, azimuth, 4, 4
   `GratingResponse` / `CrossedGratingResponse` over `[wavelength, angle,
   order]` carry `r`, `t`, `R` and `T` (`[..., out, in]`, 0 = p, 1 = s), plus
   `mueller()` and `ellipsometry()`. `solver="numpy"` runs the eigenmode
-  engine instead of JAX; the two agree to rounding.
+  engine instead of JAX; the two agree to rounding. For a `VerticalStack`
+  written by hand, `stack_response`, `grating_response` and
+  `crossed_grating_response` give the same results.
 
 `examples/tfln_gdsfactory.py` runs this on
 [Luxtelligence's LNOI400 PDK](https://github.com/Luxtelligence/lxt_pdk_gf)
 (`uv run --with lnoi400 …`). It reads the rib waveguide and a partially etched
 grating whose grooves are filled with SiO₂.
+
+## Transverse material maps
+
+Sample the rib above along layout +y. The local axes are propagation,
+left and up. For this orientation the lateral coordinate increases toward
+layout −x. Heights are absolute PDK z coordinates in µm.
+
+```python
+section = hog.guide_section(
+    ribs, tfln, center_um=(0.3, 10.0), y_um=[-0.5, 0, 0.5],
+    z_um=[-0.1, 0.1, 0.45, 0.7], azimuth_deg=90, materials=materials,
+)
+epsilon = section.permittivity(1.55)
+assert epsilon.shape == (4, 3, 3, 3)  # height, lateral position, tensor row and column
+np.testing.assert_allclose(epsilon[2, 0], np.eye(3))
+assert epsilon[2, 1, 1, 1].real > 4
+```
+
+The sampler rotates all tensor components into the local frame. A wavelength
+array adds leading axes. Geometry sampling uses the layout grid and vertical
+walls by default. See [tapered sections](#sampling-tapered-guide-sections).
+JAX can differentiate the material evaluation at fixed geometry.
+This supplies a material map for a mode solver. It does not compute modes.
 
 ## Line gratings and periodic arrays
 
@@ -111,9 +136,38 @@ response.R[0, 0, response.order(0, 0)]      # [out, in] of the zeroth order
   (fill, polygons, thicknesses, wavelength), so designs can be optimised and
   then drawn.
 
-`examples/moo3_metasurface_gdsfactory.py` optimises α-MoO₃ pillars and the
-crystal's in-plane angle for cross-polarized reflection, then draws, reads back
-and re-simulates the design.
+`examples/moo3_disc_array_gdsfactory.py` solves round α-MoO₃ discs on gold,
+drawn with `periodic_array` and read through a `LayerStack`: their absorption
+appears for light polarized along [100] and turns with the crystal, not the
+layout. `examples/moo3_metasurface_gdsfactory.py` optimises α-MoO₃ pillars and
+the crystal's in-plane angle for cross-polarized reflection, then draws, reads
+back and re-simulates the design.
+
+The default run takes 100 Adam steps at 81 harmonics. It checks all five
+design frequencies at 81, 121 and 169 harmonics. The example allows an
+absolute spread of 0.01 in reflectance and 0.05 in each of six slopes.
+Each slope is the derivative of mean cross-polarized reflectance with
+respect to a parameter multiplied by its allowed range. These illustrative
+tolerances measure sensitivity to Fourier truncation.
+
+For a short run with one optional higher-resolution retry, use
+
+```bash
+uv run --extra gdsfactory python examples/moo3_metasurface_gdsfactory.py --steps 1 --retry-steps 1
+```
+
+If the first check fails, a positive `--retry-steps` restarts Adam from
+that design at 121 harmonics and repeats the check at 121, 169 and 225.
+Retries are off by default. The exported GDS spectrum gets a separate
+81, 121 and 225 harmonic check at the five design frequencies, every
+fourth point of the broader spectrum and the largest model-to-layout
+discrepancy. In `examples/output/moo3_convergence.json`, `converged` requires
+the last design and GDS spectrum to pass and the layout to agree with
+the model within 0.01 at all 45 frequencies at 81 harmonics. The
+`layout_comparison` entry stores both spectra and the worst frequency.
+This includes the change from 48 to 64 ellipse vertices and GDS rounding.
+The example still
+writes the layout for diagnosis when either fails.
 
 ## Metasurfaces with different cells at every site
 
@@ -163,9 +217,9 @@ model(wl=0.633)["top@p", "bottom@s"]
 
 - **Layout.** Each distinct cell is drawn once, level `k` on `layers[k]`,
   with its materials in the cell's `info`; every site is a reference, turned
-  if asked (the lattice never turns). Crystals turn with the reference unless
-  `rotate_materials=False` (a mask on a wafer with fixed axes; `hog.turned`
-  takes the same flag). Shapes that, turned, overlap each other or their
+  if asked (the lattice never turns). Only the mask turns, as for a pattern
+  etched into a wafer; `rotate_materials=True` turns the crystals too, as for
+  placed flakes (`hog.turned` takes the same flag). Shapes that, turned, overlap each other or their
   periodic images are refused; off-grid vertices warn.
 - **Reading back.** `read_metasurface` gives each site's cell, geometry from
   the drawn polygons and materials from `info` (callables by name, through
@@ -191,13 +245,14 @@ model(wl=0.633)["top@p", "bottom@s"]
 - `hog.stack_sax_model(stack)` and `hog.cell_sax_model(cell, lattice)` give
   SAX models of a stack and of a cell's zeroth order (see [SAX](sax.md)).
 - `hog.write_sparameters_stack` and `hog.write_sparameters_cell` cache them
-  gplugins-style as `.npz`, keyed on the evaluated materials and thicknesses;
+  gplugins-style as `.npz`, keyed on the evaluated physics only, with `kx` and
+  `azimuth` as in the SAX models;
   `hog.model_from_npz` reads one back with the polarization modes kept.
 
 ```python
 strip = gf.components.straight(length=10, width=0.5)
 sp = hog.write_sparameters_stack(strip, gf.get_active_pdk().layer_stack, (5.0, 0.0),
-                                 np.linspace(1.5, 1.6, 3), angle_deg=20.0, dirpath="sparameters")
+                                 np.linspace(1.5, 1.6, 3), kx=0.34, dirpath="sparameters")
 hog.model_from_npz(sp)(wl=1.55)[("top@p", "bottom@s")]
 
 cell_sp = hog.write_sparameters_cell(cells_back[0], lattice, [0.63, 0.64],
@@ -216,10 +271,23 @@ to `write_sparameters_cell`.
 | Linear sidewalls and scalar bias | Sliced approximation; refinement required |
 | Cached four-port plane-wave models | Supported; closed model only below diffraction thresholds |
 | Finite metasurface | Local periodicity and scalar propagation |
-| Guided waveguide ports or a waveguide/free-space bridge | Not provided |
+| Guided slab ports | [Finite 2D grating](finite-grating.md) with a separate isotropic solver and a projected fiber slice |
 | Independent full-wave comparison | One rotated biaxial periodic cell; see `benchmarks/validation/README.md` in the repository |
 
 - A line grating or `periodic_array` has one etch shared by every patterned
   layer; metasurface cells give each layer its own polygons.
 - Gradients with respect to edge positions can ripple on hyperbolic ridges;
   see [Gratings](gratings.md#gradients-with-respect-to-geometry-on-hyperbolic-ridges).
+
+### Sampling tapered guide sections
+
+Set `sidewall_slices=N` in `hog.guide_section` to sample a PDK's sloped
+walls. The default 0 retains vertical walls. For each sloped level,
+N equal height intervals use the midpoint offset from the reference
+height `zmin + width_to_z * thickness`. Positive angles widen the
+mask below this height. Scalar bias adds a constant distance per edge.
+Mask offsets round to the layout database unit before the transverse
+cut. Wafer levels cover the full section. Profiles using `z_to_bias`
+or directional biases are unsupported. Refine the transverse grid
+and the slice count together. A coarse grid can hide small offsets.
+See the [LNOI400 push-pull example](modes.md#public-push-pull-modulator).

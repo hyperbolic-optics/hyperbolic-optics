@@ -12,6 +12,8 @@ higher order, so what is checked is what would be fabricated.
 Run:  uv run --extra gdsfactory python examples/moo3_metasurface_gdsfactory.py
 """
 
+import argparse
+import json
 import time
 from pathlib import Path
 
@@ -28,14 +30,16 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from gdsfactory.technology import LayerLevel, LayerStack, LogicalLayer  # noqa: E402
 
-from hyperbolic_optics import dispersion, rcwa2d  # noqa: E402
+from hyperbolic_optics import plots, rcwa2d  # noqa: E402
+from hyperbolic_optics.batching import mean_value_and_grad  # noqa: E402
+from hyperbolic_optics.convergence import refine  # noqa: E402
 from hyperbolic_optics.integrations import gdsfactory as hog  # noqa: E402
 
 OUT = Path(__file__).parent / "output"
 PERIOD = 4.0  # µm; subwavelength (λ ≈ 11 µm), so only the zeroth order leaves
 BAND = np.linspace(880.0, 920.0, 5)  # cm⁻¹, where MoO₃ is in-plane hyperbolic
 LAYER = (1, 0)
-DESIGN_ORDER = (4, 4)  # 81 harmonics while optimising; verified at 225 below
+DESIGN_ORDER = (4, 4)  # 81 harmonics while optimising; checked at two higher orders below
 EPS_KBR, EPS_SI = 2.31, 11.7  # transparent here
 
 
@@ -53,6 +57,9 @@ BOUNDS = {  # parameter: (low, high)
     "moo3_um": (0.1, 1.5),
     "spacer_um": (0.2, 3.0),
 }
+
+
+DESIGN_ATOL = {"R_ps": 0.01, **dict.fromkeys(BOUNDS, 0.05)}
 
 
 def physical(raw):
@@ -90,11 +97,33 @@ def reflectance(p, wavenumbers, max_order=DESIGN_ORDER, cell=None):
     return result.R[..., zeroth, :, :]
 
 
-def optimise(start, steps=100, rate=0.06):
-    def objective(raw):
-        return reflectance(physical(raw), BAND)[:, 1, 0].mean()
+def check_design(design, orders):
+    """Compare spectra and mean-power slopes per unit of normalized parameter range."""
 
-    step_fn = jax.jit(jax.value_and_grad(objective))
+    def evaluate(order):
+        def objective(params):
+            powers = reflectance(params, BAND, max_order=order)[:, 1, 0]
+            return powers.mean(), powers
+
+        (_, powers), slopes = jax.jit(jax.value_and_grad(objective, has_aux=True))(design)
+        return {
+            "R_ps": powers,
+            **{key: slopes[key] * (high - low) for key, (low, high) in BOUNDS.items()},
+        }
+
+    return refine(evaluate, orders, atol=DESIGN_ATOL)
+
+
+def optimise(start, steps=100, rate=0.06, max_order=DESIGN_ORDER, *, chunk_size=None):
+    def spectrum(raw, band):
+        return reflectance(physical(raw), band, max_order=max_order)[:, 1, 0]
+
+    if chunk_size is None:
+        step_fn = jax.jit(jax.value_and_grad(lambda raw: spectrum(raw, BAND).mean()))
+    else:
+        step_fn = jax.jit(
+            lambda raw: mean_value_and_grad(spectrum, raw, BAND, chunk_size=chunk_size)
+        )
     raw = unconstrained(start)
     first = {k: jnp.zeros(()) for k in raw}
     second = {k: jnp.zeros(()) for k in raw}
@@ -136,17 +165,21 @@ def layer_stack(design):
     )
 
 
-def _style(ax):
-    ax.grid(True, color="#e4e3dd", linewidth=0.6)
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("#6b6a64")
-    ax.tick_params(colors="#6b6a64", labelcolor="#1f1f1e", labelsize=8)
-
-
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--steps", type=int, default=100)
+    parser.add_argument(
+        "--retry-steps",
+        type=int,
+        default=0,
+        help="Extra Adam steps at order 5 if the design fails refinement",
+    )
+    parser.add_argument("--chunk-size", type=int, help="Wavenumbers per Adam gradient block")
+    args = parser.parse_args()
+    if args.chunk_size is not None and args.chunk_size < 1:
+        parser.error("Use a positive chunk size")
+    if args.steps < 1 or args.retry_steps < 0:
+        parser.error("Use positive steps and nonnegative retry steps")
     OUT.mkdir(exist_ok=True)
     gf.gpdk.PDK.activate()
     start = {
@@ -155,14 +188,24 @@ def main():
     }  # fmt: skip
 
     t0 = time.perf_counter()
-    design, history = optimise(start)
-    print(f"Optimised in {time.perf_counter() - t0:.0f} s ({len(history)} steps, "
+    design, history = optimise(start, steps=args.steps, chunk_size=args.chunk_size)
+    candidates = [design]
+    checks = [check_design(design, [DESIGN_ORDER, (5, 5), (6, 6)])]
+    if not checks[-1].converged and args.retry_steps:
+        print("Unresolved design. Restarting Adam at 121 harmonics.")
+        design, _ = optimise(
+            design, steps=args.retry_steps, max_order=(5, 5), chunk_size=args.chunk_size
+        )
+        candidates.append(design)
+        checks.append(check_design(design, [(5, 5), (6, 6), (7, 7)]))
+    print("Design spectrum and normalized slope spreads", checks[-1].history[-1].changes)
+    if not checks[-1].converged:
+        print("UNRESOLVED design. Exporting for diagnostics only.")
+    print(f"Optimised in {time.perf_counter() - t0:.0f} s ({len(history)} initial steps, "
           f"{(2 * DESIGN_ORDER[0] + 1) ** 2} harmonics):")  # fmt: skip
     for k, v in design.items():
         print(f"  {k:12s} {start[k]:.3f} → {v:.4f}")
-    print(
-        f"  mean R_ps over {BAND[0]:.0f}–{BAND[-1]:.0f} cm⁻¹: {history[0]:.3f} → {history[-1]:.4f}"
-    )
+    print(f"  Starting mean R_ps over {BAND[0]:.0f}–{BAND[-1]:.0f} cm⁻¹: {history[0]:.4f}")
     aligned = dict(design, crystal_deg=0.0, ellipse_rad=0.0)
     aligned_ps = float(reflectance(aligned, BAND)[:, 1, 0].mean())
     print(f"  with crystal and ellipse along x/y: {aligned_ps:.1e}")
@@ -193,103 +236,127 @@ def main():
           f"{len(fabricated.polygons[0])}-vertex ellipse")  # fmt: skip
     print("  stack from the LayerStack:",
           [(layer.name, round(layer.thickness_um, 4)) for layer in column.layers])  # fmt: skip
-    fine_wavenumbers = wavenumbers[::4]
-    fine = []
-    for w in fine_wavenumbers:  # one wavelength at a time: 225 harmonics is memory-heavy
-        _, _, response = hog.simulate_crossed_grating(
-            layout, LAYER, tech, [1e4 / w], [0.0], max_order=(7, 7), materials=materials
-        )
-        fine.append(response.R[0, 0, response.order(0, 0)])
-    fine = np.array(fine)
-    model = np.asarray(reflectance(design, wavenumbers))
+    tolerance = DESIGN_ATOL["R_ps"]
     from_gds = coarse.R[:, 0, coarse.order(0, 0)]
-    in_band = (wavenumbers >= BAND[0]) & (wavenumbers <= BAND[-1])
-    fine_band = (fine_wavenumbers >= BAND[0]) & (fine_wavenumbers <= BAND[-1])
-    print(f"  mean R_ps in band: optimiser model {model[in_band, 1, 0].mean():.4f}, "
-          f"from the GDS {from_gds[in_band, 1, 0].mean():.4f} (81 harmonics); "
-          f"225 harmonics at {fine_wavenumbers[fine_band].round(1)} cm⁻¹: "
-          f"{fine[fine_band, 1, 0].round(4)}")  # fmt: skip
+    model = np.asarray(reflectance(design, wavenumbers))
+    layout_delta = np.abs(model[:, 1, 0] - from_gds[:, 1, 0])
+    layout_worst = int(layout_delta.argmax())
+    layout_passed = bool(layout_delta.max() <= tolerance)
+    print(
+        f"  Largest model-to-layout R_ps change {layout_delta[layout_worst]:.4f} "
+        f"at {wavenumbers[layout_worst]:g} cm⁻¹."
+    )
+    fine_wavenumbers = np.union1d(wavenumbers[::4], np.append(BAND, wavenumbers[layout_worst]))
+    coarse_indices = np.searchsorted(wavenumbers, fine_wavenumbers)
+    np.testing.assert_array_equal(wavenumbers[coarse_indices], fine_wavenumbers)
 
-    # --- figure -----------------------------------------------------------
-    ink, blue, orange, aqua, muted = "#1f1f1e", "#2a78d6", "#eb6834", "#1baf7a", "#6b6a64"
-    fig, axes = plt.subplots(2, 2, figsize=(11.0, 8.0), constrained_layout=True)
+    def evaluate(order):
+        if order == DESIGN_ORDER:
+            return {"R_ps": from_gds[coarse_indices, 1, 0]}
+        powers = []
+        for w in fine_wavenumbers:  # limit memory at high orders
+            _, _, response = hog.simulate_crossed_grating(
+                layout, LAYER, tech, [1e4 / w], [0.0], max_order=order, materials=materials
+            )
+            powers.append(response.R[0, 0, response.order(0, 0), 1, 0])
+        return {"R_ps": np.asarray(powers)}
 
-    ax = axes[0, 0]
-    _style(ax)
-    band = np.linspace(800.0, 1010.0, 300)
-    eps = np.asarray(dispersion.permittivity("MoO3", jnp.asarray(band)))
-    ax.plot(band, eps[:, 0, 0].real, color=blue, linewidth=2, label="Re ε_x")
-    ax.plot(band, eps[:, 1, 1].real, color=orange, linewidth=2, label="Re ε_y")
-    ax.plot(band, eps[:, 2, 2].real, color=aqua, linewidth=2, label="Re ε_z")
-    ax.axvspan(BAND[0], BAND[-1], color="#e4e3dd", alpha=0.8, linewidth=0,
-               label="design band")  # fmt: skip
-    ax.axhline(0.0, color=muted, linewidth=0.8)
-    ax.set_ylim(-20, 20)
-    ax.set_title("(a) α-MoO₃ dispersion (crystal frame)", fontsize=9, color=ink, loc="left")
-    ax.set_xlabel("wavenumber (cm⁻¹)", fontsize=9, color=ink)
-    ax.set_ylabel("permittivity", fontsize=9, color=ink)
-    ax.legend(frameon=False, fontsize=8, loc="lower left")
+    report = refine(evaluate, [DESIGN_ORDER, (5, 5), (7, 7)], atol={"R_ps": tolerance})
+    final = report.history[-1]
+    fine = final.values["R_ps"]
+    spread = np.ptp([step.values["R_ps"] for step in report.history], axis=0)
+    worst = int(spread.argmax())
+    summary = {
+        "optimizer_chunk_size": args.chunk_size,
+        "design": design,
+        "max_layout_delta_at_design_order": float(layout_delta.max()),
+        "layout_within_tolerance": layout_passed,
+        "layout_comparison": {
+            "max_order": DESIGN_ORDER,
+            "worst_cm_inv": float(wavenumbers[layout_worst]),
+            "wavenumber_cm_inv": wavenumbers.tolist(),
+            "model_R_ps": model[:, 1, 0].tolist(),
+            "gds_R_ps": from_gds[:, 1, 0].tolist(),
+        },
+        "converged": report.converged and checks[-1].converged and layout_passed,
+        "gds_spectrum_converged": report.converged,
+        "design_atol": DESIGN_ATOL,
+        "design_band_cm_inv": BAND.tolist(),
+        "design_checks": [
+            {
+                "converged": check.converged,
+                "design": candidate,
+                "runs": [
+                    {
+                        "max_order": step.order,
+                        "R_ps": step.values["R_ps"].tolist(),
+                        "normalized_slopes": {k: float(step.values[k]) for k in BOUNDS},
+                    }
+                    for step in check.history
+                ],
+                "spreads": check.history[-1].changes,
+            }
+            for candidate, check in zip(candidates, checks, strict=True)
+        ],
+        "atol": tolerance,
+        "wavenumber_cm_inv": fine_wavenumbers.tolist(),
+        "R_ps_spread": spread.tolist(),
+        "runs": [
+            {"max_order": step.order, "R_ps": step.values["R_ps"].tolist()}
+            for step in report.history
+        ],
+    }
+    (OUT / "moo3_convergence.json").write_text(json.dumps(summary, indent=2) + "\n")
+    status = "within tolerance" if report.converged else "UNRESOLVED, refine further"
+    print(
+        f"  GDS Fourier check {status}. Largest R_ps spread {spread[worst]:.4f} "
+        f"at {fine_wavenumbers[worst]:g} cm⁻¹."
+    )
+    band_indices = np.searchsorted(wavenumbers, BAND)
+    print(
+        f"  Mean R_ps at the five design frequencies, 81 harmonics. "
+        f"Model {model[band_indices, 1, 0].mean():.4f}, "
+        f"GDS {from_gds[band_indices, 1, 0].mean():.4f}, "
+        f"GDS at 225 harmonics {fine[np.searchsorted(fine_wavenumbers, BAND)].mean():.4f}"
+    )
 
-    ax = axes[0, 1]
-    _style(ax)
-    ax.plot(np.arange(1, len(history) + 1), history, color=blue, linewidth=2)
-    ax.set_ylim(0, 1)
-    ax.set_title(f"(b) optimisation: mean R_ps, {BAND[0]:.0f}–{BAND[-1]:.0f} cm⁻¹",
-                 fontsize=9, color=ink, loc="left")  # fmt: skip
-    ax.set_xlabel("Adam step", fontsize=9, color=ink)
-    ax.set_ylabel("cross-polarized reflectance", fontsize=9, color=ink)
+    # --- figures ----------------------------------------------------------
+    dark, light = plt.get_cmap("PuRd")(0.85), plt.get_cmap("PuRd")(0.5)
+    fig, ax = plots.styled_axes("a")
+    ax.axvspan(BAND[0], BAND[-1], color="0.92", linewidth=0)
+    ax.plot(wavenumbers, model[:, 1, 0], color=dark, linewidth=2, label=r"$R_{ps}$, design")
+    ax.plot(wavenumbers, from_gds[:, 1, 0], color=light, linewidth=2, linestyle="--",
+            label=r"$R_{ps}$, from the GDS")  # fmt: skip
+    ax.plot(fine_wavenumbers, fine, linestyle="none", marker="o", markersize=6,
+            markerfacecolor="none", color=dark, label="225 harmonics")  # fmt: skip
+    ax.plot(wavenumbers, from_gds[:, 0, 0], color="0.55", linewidth=1.5, label=r"$R_{pp}$")
+    ax.set_ylim(0, 1.1)
+    ax.set_xlabel(r"$\omega/2\pi c$ (cm$^{-1}$)")
+    ax.set_ylabel("Reflectance")
+    ax.legend(frameon=False, fontsize=13, loc="lower center")
+    fig.savefig(OUT / "moo3_metasurface_spectra.png", dpi=300, bbox_inches="tight")
 
-    ax = axes[1, 0]
-    _style(ax)
-    ax.axvspan(BAND[0], BAND[-1], color="#e4e3dd", alpha=0.8, linewidth=0)
-    ax.plot(wavenumbers, model[:, 1, 0], color=blue, linewidth=2,
-            label="R_ps, optimiser model (81)")  # fmt: skip
-    ax.plot(wavenumbers, from_gds[:, 1, 0], color=orange, linewidth=2, linestyle="--",
-            label="R_ps, from the GDS (81)")  # fmt: skip
-    ax.plot(fine_wavenumbers, fine[:, 1, 0], linestyle="none", marker="o", markersize=5,
-            markerfacecolor="none", color=aqua, label="R_ps, from the GDS (225)")  # fmt: skip
-    ax.plot(wavenumbers, from_gds[:, 0, 0], color=muted, linewidth=1.5,
-            label="R_pp, from the GDS (81)")  # fmt: skip
-    ax.set_ylim(0, 1)
-    ax.set_title("(c) spectra, normal incidence, x-polarized in", fontsize=9, color=ink,
-                 loc="left")  # fmt: skip
-    ax.set_xlabel("wavenumber (cm⁻¹)", fontsize=9, color=ink)
-    ax.set_ylabel("reflectance", fontsize=9, color=ink)
-    ax.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0.14, 0.38))
-
-    ax = axes[1, 1]
-    _style(ax)
+    fig, ax = plots.styled_axes("b", figsize=(5.5, 5))
     polygons = layout.get_polygons_points(layers=[LAYER])[gf.get_layer(LAYER)]
     for shape in polygons:
         if shape[:, 0].max() < 3 * PERIOD and shape[:, 1].max() < 3 * PERIOD:
-            ax.fill(shape[:, 0], shape[:, 1], color=blue, alpha=0.85, linewidth=0)
+            ax.fill(shape[:, 0], shape[:, 1], color=light, linewidth=0)
     angle = np.radians(design["crystal_deg"])
     centre = np.array([PERIOD * 1.5, PERIOD * 1.5])
-    for label, (dx, dy), align in (
-        ("ε_x < 0", (np.cos(angle), np.sin(angle)), "left"),
-        ("ε_y", (-np.sin(angle), np.cos(angle)), "right"),
+    for label, direction in (
+        (r"$\varepsilon_x<0$", (np.cos(angle), np.sin(angle))),
+        (r"$\varepsilon_y$", (-np.sin(angle), np.cos(angle))),
     ):
-        tip = centre + 1.4 * np.array([dx, dy])
-        arrow = {"arrowstyle": "->", "color": "white", "linewidth": 1.6}
-        ax.annotate("", xy=tip, xytext=centre, arrowprops=arrow)
-        box = {"boxstyle": "round,pad=0.2", "facecolor": "white", "linewidth": 0}
-        ax.text(tip[0] + (0.15 if align == "left" else -0.15), tip[1] + 0.15, label,
-                fontsize=8, color=ink, ha=align, va="bottom", bbox=box)  # fmt: skip
+        tip = centre + 1.4 * np.array(direction)
+        ax.annotate("", xy=tip, xytext=centre, arrowprops={"arrowstyle": "->", "linewidth": 1.6})
+        ax.text(*(tip + 0.25 * np.array(direction)), label, fontsize=14, ha="center", va="center")
     ax.set_aspect("equal")
     ax.set_xlim(0, 3 * PERIOD)
     ax.set_ylim(0, 3 * PERIOD)
-    ax.set_title("(d) the GDS, 3 × 3 of 15 × 15 cells; arrows: MoO₃ axes",
-                 fontsize=9, color=ink, loc="left")  # fmt: skip
-    ax.set_xlabel("x (µm)", fontsize=9, color=ink)
-    ax.set_ylabel("y (µm)", fontsize=9, color=ink)
-
-    fig.suptitle(
-        f"α-MoO₃ metasurface on gold: gradient design → gdsfactory → GDS → re-simulation "
-        f"(MoO₃ {design['moo3_um'] * 1e3:.0f} nm, KBr {design['spacer_um']:.2f} µm)",
-        fontsize=10, color=ink, x=0.01, ha="left",
-    )  # fmt: skip
-    fig.savefig(OUT / "moo3_metasurface.png", dpi=160)
-    print(f"\nFigure: {OUT / 'moo3_metasurface.png'}")
+    ax.set_xlabel(r"$x$ ($\mu$m)")
+    ax.set_ylabel(r"$y$ ($\mu$m)")
+    fig.savefig(OUT / "moo3_metasurface_layout.png", dpi=300, bbox_inches="tight")
+    print(f"\nFigures: {OUT}/moo3_metasurface_spectra.png, moo3_metasurface_layout.png")
 
 
 if __name__ == "__main__":

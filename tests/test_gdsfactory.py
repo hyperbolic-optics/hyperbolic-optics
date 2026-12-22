@@ -288,7 +288,7 @@ class TestPdkStacks:
     def test_exit_must_be_isotropic_and_lossless(self):
         stack = hog.VerticalStack(layers=(), incident=1.0, exit=hog.Oriented("LiNbO3", hog.x_cut()))
         with pytest.raises(ValueError, match="isotropic and lossless"):
-            hog.solve_stack(stack, [1.55], [0.0])
+            hog.stack_response(stack, [1.55], [0.0])
 
     def test_crystal_cuts(self):
         base = np.asarray(hog.material_tensor("LiNbO3", 1.55))
@@ -319,8 +319,8 @@ class TestPlanarResponse:
 
     def test_jax_and_numpy_engines_agree(self):
         args = (self._stack(), np.linspace(1.5, 1.6, 4), [0.0, 35.0, 70.0], [0.0, 50.0])
-        jax_result = hog.solve_stack(*args, solver="jax")
-        numpy_result = hog.solve_stack(*args, solver="numpy")
+        jax_result = hog.stack_response(*args, solver="jax")
+        numpy_result = hog.stack_response(*args, solver="numpy")
         # a Crystal Layer adds 1e-8 rad to rotationY, so the engines differ at that level
         np.testing.assert_allclose(jax_result.r, numpy_result.r, atol=1e-7)
         np.testing.assert_allclose(jax_result.t, numpy_result.t, atol=1e-7)
@@ -328,7 +328,7 @@ class TestPlanarResponse:
         assert jax_result.R[..., 1, 0].max() > 1e-3, "the rotated x-cut crystal converts p to s"
 
     def test_mueller_carries_the_converted_power_in_the_right_channel(self):
-        result = hog.solve_stack(self._stack(), [1.55], [40.0], [20.0])
+        result = hog.stack_response(self._stack(), [1.55], [40.0], [20.0])
         mueller = result.mueller()[0, 0, 0]
         p_in = mueller @ np.array([1.0, 1.0, 0.0, 0.0])
         assert (p_in[0] - p_in[1]) / 2 == pytest.approx(float(result.R[0, 0, 0, 1, 0]), rel=1e-12)
@@ -338,7 +338,9 @@ class TestPlanarResponse:
         from hyperbolic_optics.jones import Jones
         from hyperbolic_optics.structure import Structure
 
-        ours = hog.solve_stack(self._stack(), [1.55], [55.0], [20.0], solver="numpy").ellipsometry()
+        ours = hog.stack_response(
+            self._stack(), [1.55], [55.0], [20.0], solver="numpy"
+        ).ellipsometry()
         tensor = np.asarray(
             hog.material_tensor(hog.Oriented("LiNbO3", (0.0, 90.0, 50.0)), 1.55)
         )  # x_cut(30) turned by the 20° azimuth
@@ -443,6 +445,14 @@ class TestLuxtelligencePdk:
         ]  # fmt: skip
         assert [ly.name for ly in beside.layers] == ["clad", "slab", "box"]
         assert centre.exit == "Si"
+        # Sample the PDK's ridge and the adjacent etched region at the
+        # same physical height, using the stack to locate the ridge.
+        ridge = stack.layers["ridge"]
+        z = ridge.zmin + ridge.thickness / 2
+        section = hog.guide_section(rib, stack, (x, 0), [0, 3], [z], materials=ln)
+        eps = section.permittivity(1.55)
+        np.testing.assert_allclose(eps[0, 0], hog.material_tensor(ln["ln"], 1.55))
+        np.testing.assert_allclose(eps[0, 1], hog.material_tensor("SiO2", 1.55))
 
     def test_a_grating_on_ln_ridge_is_a_clad_filled_partial_etch(self, lnoi400):
         component = gf.Component()
@@ -749,7 +759,7 @@ class TestSparameters:
     def test_stack_sparameters(self, tmp_path):
         component = hog.line_grating(period_um=0.9, fill=0.5, n_periods=10, layer=RIB)
         sp = hsp.write_sparameters_stack(
-            component, _tfln_stack(), (0.2, 10.0), [1.5, 1.55], angle_deg=20.0,
+            component, _tfln_stack(), (0.2, 10.0), [1.5, 1.55], kx=np.sin(np.radians(20.0)),
             materials=LN_X_CUT, dirpath=tmp_path,
         )  # fmt: skip
         column = hog.vertical_stack(component, _tfln_stack(), (0.2, 10.0), LN_X_CUT)
@@ -781,11 +791,20 @@ class TestSparameters:
         np.testing.assert_allclose(sd["a@TE", "b@TE"], [1.0, 0.5 + 0.5j])
         np.testing.assert_allclose(sd["a@TE", "b@TM"], [0.5, 0.5])
 
-    def test_the_hash_follows_the_geometry(self):
-        one = hog.line_grating(period_um=0.9, fill=0.5, n_periods=10, layer=RIB)
-        same = hog.line_grating(period_um=0.9, fill=0.5, n_periods=10, layer=RIB)
-        other = hog.line_grating(period_um=0.9, fill=0.4, n_periods=10, layer=RIB)
-        assert hsp.component_hash(one) == hsp.component_hash(same) != hsp.component_hash(other)
+    def test_edits_elsewhere_in_the_layout_reuse_the_cache(self, tmp_path, monkeypatch):
+        grating = hog.line_grating(period_um=0.9, fill=0.5, n_periods=10, layer=RIB)
+        edited = gf.Component()
+        edited.add_ref(grating)
+        edited.add_polygon([(50, 50), (51, 50), (51, 51)], layer=RIB)  # far from the point
+        args = (_tfln_stack(), (0.2, 10.0), [1.55])
+        first = hsp.write_sparameters_stack(grating, *args, materials=LN_X_CUT, dirpath=tmp_path)
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError("A cache hit must not solve again")
+
+        monkeypatch.setattr(hsp, "stack_sax_model", lambda *a, **kw: forbidden)
+        again = hsp.write_sparameters_stack(edited, *args, materials=LN_X_CUT, dirpath=tmp_path)
+        np.testing.assert_array_equal(again["top@p,bottom@s"], first["top@p,bottom@s"])
 
 
 class TestProcessGeometry:
@@ -898,3 +917,93 @@ def test_cells_on_a_crystal_wafer():
     np.testing.assert_allclose(np.sum(abs(matrix) ** 2, axis=0), 1.0, atol=1e-10)
     with pytest.raises(ValueError, match="isotropic and lossless"):
         hog.stack_sax_model(uniform)(wl=1.55)
+
+
+def test_exit_medium_is_decided_by_material_type():
+    """Named and constant exits by value; a callable is a general substrate, eager or jit."""
+    glass = hog.VerticalStack((), exit="SiO2")
+    assert np.ndim(glass.exit_medium(1.55)) == 0
+    assert hog.VerticalStack((), exit=2.1 + 0.1j).exit_medium(1.55).shape == (3, 3)
+    dispersive = hog.VerticalStack((), exit=lambda wl: 2.1 + 0 * wl)
+    eager = dispersive.exit_medium(1.55)
+    jitted = jax.jit(dispersive.exit_medium)(1.55)
+    assert eager.shape == jitted.shape == (3, 3)
+    np.testing.assert_allclose(jitted, eager)
+
+
+def test_guide_section_rotates_layout_and_tensor_together():
+    guide = gf.Component()
+    guide.add_polygon([(-1.5, -3), (-0.5, -3), (-0.5, 3), (-1.5, 3)], layer=RIB)
+    tensor = np.array([[5, 0.2, 0.3], [0.2, 4, 0.4], [0.3, 0.4, 3]])
+    section = hog.guide_section(
+        guide,
+        _tfln_stack(),
+        (0, 0),
+        [-1, 0, 1],
+        [-4, -2, 0, 0.3, 0.6],
+        azimuth_deg=90,
+        materials={"ln": tensor, "si": 12, "sio2": 2},
+    )
+    eps = section.permittivity(jnp.array([1.5, 1.55]))
+    assert eps.shape == (2, 5, 3, 3, 3)
+    expected = np.array([[4, -0.2, 0.4], [-0.2, 5, -0.3], [0.4, -0.3, 3]])
+    np.testing.assert_allclose(eps[0, 3, 2], expected)
+    np.testing.assert_allclose(eps[1, 2, 0], expected)
+    np.testing.assert_allclose(eps[0, :, 0, 0, 0], [12, 2, 4, 1, 1])
+    with pytest.raises(ValueError, match="increasing"):
+        hog.guide_section(guide, _tfln_stack(), (0, 0), [1, 0], [0])
+
+
+def test_fiber_joint_gds_round_trip(tmp_path):
+    from benchmarks.validation.butt_joint import grids
+    from examples.fiber_joint_gdsfactory import section
+
+    axis = (np.arange(200) - 99.5) * 0.02
+    guide = section(tmp_path, axis)
+    expected, _ = grids(0.02, (4.0, 4.0))
+    np.testing.assert_allclose(guide, expected, atol=1e-12)
+
+
+def test_vector_grating_gds_round_trip(tmp_path):
+    from benchmarks.validation.butt_joint import grids
+    from examples.vector_grating_gdsfactory import sections
+
+    axis = (np.arange(100) - 49.5) * 0.04
+    mask, lead, groove = sections(tmp_path, axis)
+    np.testing.assert_allclose([mask.n_periods, mask.period_um, mask.fill], [6, 0.8, 0.5])
+    expected, _ = grids(0.04, (4.0, 4.0))
+    np.testing.assert_allclose(lead, expected, atol=1e-12)
+    expected[axis > 0.12] = 1.45**2 * np.eye(3)
+    np.testing.assert_allclose(groove, expected, atol=1e-12)
+
+
+def test_vector_grating_alignment_screen(tmp_path):
+    from examples.vector_grating_gdsfactory import screen
+
+    rows = screen(tmp_path)
+    assert [r["ridge_nm"] for r in rows] == [400, 500, 300]
+    assert all(0 < r["worst_W"] < r["centered_W"] < 1 - r["guided_T"] for r in rows)
+
+
+def test_guide_section_sliced_sidewalls():
+    guide = gf.Component()
+    guide.add_polygon([(-2, -0.5), (2, -0.5), (2, 0.5), (-2, 0.5)], layer=RIB)
+    stack = _tfln_stack()
+    level = stack.layers["ln_rib"]
+    level.width_to_z = 1.0
+    level.sidewall_angle = 45.0
+    level.bias = 0.02
+    section = hog.guide_section(
+        guide,
+        stack,
+        (0, 0),
+        [0, 0.56, 0.64, 0.76],
+        [0.35, 0.45, 0.55],
+        materials={"ln": 4.0, "sio2": 2.0, "si": 12.0},
+        sidewall_slices=3,
+    )
+    np.testing.assert_allclose(
+        section.permittivity(1.55)[..., 0, 0], [[4, 4, 4, 4], [4, 4, 4, 1], [4, 4, 1, 1]]
+    )
+    with pytest.raises(ValueError, match="slice"):
+        hog.guide_section(guide, stack, (0, 0), [0], [0.4], sidewall_slices=-1)

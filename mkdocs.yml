@@ -137,6 +137,8 @@ nav:
     - Crossed Gratings (2D RCWA): user-guide/crossed-gratings.md
     - gdsfactory Integration: user-guide/gdsfactory.md
     - Scattering Matrices and SAX: user-guide/sax.md
+    - Fiber butt coupling: user-guide/fiber-joint.md
+    - Finite slab gratings: user-guide/finite-grating.md
     - Guided Modes and Beam Shifts: user-guide/modes.md
     - Mueller Matrices: user-guide/mueller.md
     - Jones Calculus: user-guide/jones.md

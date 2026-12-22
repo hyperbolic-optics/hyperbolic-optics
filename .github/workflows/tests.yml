@@ -89,3 +89,11 @@ jobs:
     - name: Optional SAX and minimum-JAX integration tests
       run: |
         uv run --with 'sax==0.18.2' --with 'jax==0.9.2' pytest tests/test_sax.py tests/test_metasurfaces.py tests/test_gdsfactory.py tests/test_bcm.py tests/test_rcwa.py tests/test_rcwa2d.py tests/test_modes.py -q -o addopts='' -p no:cacheprovider
+    - name: Public PDK and vector coupling at minimum integration versions
+      run: |
+        uv run --no-project --python 3.12 --with lnoi400==2.1.1 \
+          --with gdsfactory==9.51.0 --with jax==0.9.2 --with sax==0.18.2 \
+          --with matplotlib --with pytest python -m pytest -q -o addopts='' \
+          tests/test_gdsfactory.py tests/test_sax.py tests/test_lnoi_example.py \
+          tests/test_vector_grating.py tests/test_butt_coupling.py \
+          -k 'lnoi or Luxtelligence or fiber or vector_grating or butt_coupling or push_pull'

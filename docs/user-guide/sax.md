@@ -121,3 +121,53 @@ turned, and tunes the gap to critical coupling through the circuit:
 ```bash
 uv run --with sax python examples/sax_otto_calcite.py
 ```
+
+## Single-mode phase shifter
+
+The [LNOI400 example](modes.md#layout-and-corner-sweep) writes the nominal
+layout first in the `verified` list of `optimization.json`. Pass its
+`neff` and `dn_dV` with the report's `wavelength_um` to the model factory.
+The following uses rounded coefficients from that run.
+
+```python
+from hyperbolic_optics.integrations.sax import phase_shifter_model
+
+phase = phase_shifter_model(neff=1.78907923, dn_dV=-1.30775e-5, wavelength_um=1.55)
+through = phase(length_um=1000.0, voltage=jnp.array([-1., 0., 1.]))["o1", "o2"]
+```
+
+Voltage is the potential difference between the two rails. This reciprocal
+model assumes matched ports, no attenuation and linear response at one
+wavelength. Length and voltage are differentiable. It does not predict
+dispersion, microwave response or reflections at the interfaces.
+
+## Guided interfaces
+
+The [fiber butt joint](fiber-joint.md) exports a reciprocal reduced
+matrix for multiple guided modes at a fixed wavelength. For a sampled
+two-port over wavelength see the [finite grating](finite-grating.md).
+
+## Push-pull modulation
+
+Use the signed lower and upper arm slopes from
+[the public modulator example](modes.md#public-push-pull-modulator).
+Both arms see the same signal voltage. The fields already account
+for opposite drive directions in the two gaps.
+
+```python
+from hyperbolic_optics.integrations.sax import push_pull_model
+
+lower = (1.84664314, 1.331666e-5)
+upper = (1.84664314, -1.331666e-5)
+modulator = push_pull_model(lower, upper, wavelength_um=1.55)
+length = 7300.0
+vpi = 1.55 / (2 * length * abs(upper[1] - lower[1]))
+s = modulator(length_um=length, voltage=jnp.array([0., vpi]))
+assert jnp.allclose(abs(s["o1", "o3"])**2, jnp.array([1., 0.]), atol=1e-8)
+```
+
+This is an ideal four-port interferometer with two equal active
+lengths and lossless 50:50 splitters. Use `bias_rad` for an external
+upper-arm phase offset. With input o1, o3 and o4 give complementary
+powers. The model isolates the modulating sections. It omits the
+actual PDK couplers, bends, tapers, passive imbalance and RF response.

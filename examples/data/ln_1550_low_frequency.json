@@ -1,0 +1,11 @@
+{
+  "source": "Reduced low-frequency reference, not wafer calibration. Greenlee et al. (2010), doi:10.1063/1.3467847, electroded lithium niobate reference at 1550 nm and 1 kHz, temperature unspecified. Kushibiki et al. (1999), IEEE TUFFC 46, 1315, Table IV, free crystal permittivities near 10 kHz and 23 C. Assumed oxide 3.9. Omit r22 and r51.",
+  "wavelength_nm": 1550.0,
+  "dc_xy": 83.3,
+  "dc_z": 28.5,
+  "oxide_dc": 3.9,
+  "r13": 10.22,
+  "r22": 0.0,
+  "r33": 26.64,
+  "r51": 0.0
+}

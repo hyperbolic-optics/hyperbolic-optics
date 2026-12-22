@@ -19,6 +19,15 @@ pip install hyperbolic-optics
 uv add hyperbolic-optics
 ```
 
+## Optional Extras
+
+```bash
+pip install "hyperbolic-optics[jax]"         # the differentiable JAX solvers
+pip install "hyperbolic-optics[gdsfactory]"  # also gdsfactory layouts and PDK stacks
+```
+
+SAX is not a dependency; add it when needed with `uv run --with sax …`.
+
 ## Development Installation
 
 If you want to contribute or modify the source code:

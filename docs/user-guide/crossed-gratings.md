@@ -94,13 +94,21 @@ matrices of ε and converges more slowly where E's normal component jumps.
 
 ## Convergence
 
+Use [Fourier refinement](gratings.md#refining-the-fourier-order) to check
+the spectrum and geometry derivatives together across increasing order pairs.
+
 The normal-vector rule converges faster than Laurent's: on a birefringent disc
 (Λ = 0.6 µm, h = 0.25 µm, λ = 1 µm), R_pp is 0.00533 / 0.00539 at 121 / 529
 harmonics, against FMMAX's 0.00543 at 1605, and Laurent's 0.00305 / 0.00415.
 On the tilted-axis LiNbO₃ nanofins of arXiv:2608.06185, which FMMAX cannot
 represent, T_xx at 550 nm is 0.9520 at 289 harmonics, against the paper's
 0.9496 (BCM) and 0.9483 (FEM). Metal and hyperbolic inclusions converge slowly
-under any rule: check a design at two truncations.
+and erratically: on a tilted, lossy hBN pillar an independent FEM agrees to
+0.014 at 441 harmonics, but at 169 a spurious resonance of the truncated model
+triples the absorption. Check such designs at several truncations.
+Even at 441 harmonics, the ±5 nm width slope of cross-polarized power
+on a 64 × 64 normal grid has the opposite sign to the refined aligned
+FEM meshes. Avoid using this pillar as an optimization reference.
 
 Tests: `tests/test_rcwa2d.py`.
 
@@ -108,3 +116,17 @@ Tests: `tests/test_rcwa2d.py`.
 
 - The incident half-space must be isotropic and lossless.
 - Plane-wave results for an infinitely periodic structure.
+
+## Optional edge smoothing for optimization
+
+For a patterned layer, `layer._replace(edge_width=0.04)` filters its polygon
+indicators with a box spanning 4% of each primitive lattice vector. The
+coefficient at (m, n) is multiplied by sinc(0.04 m) sinc(0.04 n), with
+sinc(x) = sin(πx)/(πx). The area fraction stays fixed. The normal-vector
+rule also builds its frame from the filtered indicators.
+
+This changes the numerical model. Re-evaluate the optimized polygons with
+`edge_width=None` (the default), including a Fourier refinement check.
+The filter does not model a known fabrication process. Existing positional
+constructor arguments still work. Code unpacking the `PatternedLayer` tuple
+should use named attributes because it now has a fifth field.

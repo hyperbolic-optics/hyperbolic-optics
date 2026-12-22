@@ -24,10 +24,9 @@ import matplotlib  # noqa: E402
 import sax  # noqa: E402
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from hyperbolic_optics import bcm, dispersion  # noqa: E402
+from hyperbolic_optics import bcm, dispersion, plots  # noqa: E402
 from hyperbolic_optics.integrations import sax as hsax  # noqa: E402
 
 OUT = Path(__file__).parent / "output"
@@ -69,17 +68,8 @@ def one_piece(wl, kx, gap_um, azimuth_deg=0.0):
     return bcm.stack_smatrix(tensors, jnp.array([gap_um, CALCITE_UM]), wl, kx, EPS_PRISM, 1.0)
 
 
-def _style(ax):
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("#6b6a64")
-    ax.tick_params(colors="#6b6a64", labelcolor="#1f1f1e", labelsize=8)
-
-
 def main():
     OUT.mkdir(exist_ok=True)
-    ink = "#1f1f1e"
 
     # --- 1. the circuit is the stack --------------------------------------
     wl, kx, gap_um = 1e4 / 1470.17, 1.3, 1.5
@@ -134,47 +124,19 @@ def main():
     best_r = float(reflectance(params))
     print(f"critical coupling at {target_w} cm⁻¹: gap 3.00 → {best_gap:.3f} µm, kx "
           f"{target_kx:.3f} → {best_kx:.4f}, R_pp {history[0][2]:.3f} → {best_r:.1e}")  # fmt: skip
-    gaps = np.linspace(0.3, 4.0, 75)
-    sweep = [float(reflectance(jnp.array([np.log(g), best_kx]))) for g in gaps]
 
-    # --- figure -----------------------------------------------------------
-    fig, axes = plt.subplots(1, 4, figsize=(19.0, 4.6), constrained_layout=True)
+    plots.CONFIG["PLOT"]["SAVE_PATH"] = OUT
+    oblique = rf"{OBLIQUE:.0f}$^\circ$"
+    conversion = {"colorbar_label": "p→s reflectance", "vmax": 0.2, "cmap": "PuRd"}
     panels = (
-        (maps[ACROSS]["pp"], "(a) R_pp, optic axis across the plane of incidence", "Greys_r"),
-        (maps[OBLIQUE]["pp"], f"(b) R_pp, optic axis at {OBLIQUE:.0f}°", "Greys_r"),
-        (maps[OBLIQUE]["ps"], f"(c) R_ps (p→s), optic axis at {OBLIQUE:.0f}°", "Blues"),
+        ("a", maps[ACROSS]["pp"], "axis across the plane", {}, "rpp_across"),
+        ("b", maps[OBLIQUE]["pp"], f"axis at {oblique}", {}, "rpp_oblique"),
+        ("c", maps[OBLIQUE]["ps"], rf"p$\to$s, axis at {oblique}", conversion, "rps_oblique"),
     )
-    for ax, (values, title, cmap) in zip(axes[:3], panels, strict=True):
-        _style(ax)
-        image = ax.pcolormesh(kxs, wavenumbers, values, cmap=cmap, shading="auto")
-        fig.colorbar(image, ax=ax)
-        ax.set_title(title, fontsize=9, color=ink, loc="left")
-        ax.set_xlabel("in-plane wavevector kx / k₀", fontsize=9, color=ink)
-        ax.set_ylabel("wavenumber (cm⁻¹)", fontsize=9, color=ink)
-    axes[0].plot([target_kx], [target_w], marker="o", markersize=7, markerfacecolor="none",
-                 color="#eb6834")  # fmt: skip
-
-    ax = axes[3]
-    _style(ax)
-    ax.grid(True, color="#e4e3dd", linewidth=0.6)
-    ax.plot(gaps, sweep, color="#2a78d6", linewidth=2, label="R_pp against the gap, at best kx")
-    ax.plot([h[0] for h in history[::5]], [h[2] for h in history[::5]], linestyle="none",
-            marker="o", markersize=4, markerfacecolor="none", color="#eb6834",
-            label="Adam on (gap, kx) through the SAX circuit")  # fmt: skip
-    ax.set_title(f"(d) critical coupling at {target_w:.0f} cm⁻¹: R_pp at kx = {best_kx:.3f}",
-                 fontsize=9, color=ink, loc="left")  # fmt: skip
-    ax.set_xlabel("air gap (µm)", fontsize=9, color=ink)
-    ax.set_ylabel("R_pp", fontsize=9, color=ink)
-    ax.set_ylim(0, 1)
-    ax.legend(frameon=False, fontsize=8)
-
-    fig.suptitle(
-        "Otto coupling to calcite's surface phonon polaritons as a SAX circuit: KRS-5 prism | "
-        f"air gap ({gap_um:g} µm in a–c) | x-cut calcite, {CALCITE_UM:.0f} µm",
-        fontsize=10, color=ink, x=0.01, ha="left",
-    )  # fmt: skip
-    fig.savefig(OUT / "sax_otto_calcite.png", dpi=160)
-    print(f"Figure: {OUT / 'sax_otto_calcite.png'}")
+    for label, values, title, options, name in panels:
+        plots.plot_map(kxs, wavenumbers, values, r"$k_x/k_0$", title=title, label=label,
+                       save_name=f"sax_otto_{name}", **options)  # fmt: skip
+    print(f"Figures: {OUT}/sax_otto_*.png")
 
 
 if __name__ == "__main__":

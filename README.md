@@ -6,7 +6,8 @@
 [![Tests](https://github.com/hyperbolic-optics/hyperbolic-optics/actions/workflows/tests.yml/badge.svg)](https://github.com/hyperbolic-optics/hyperbolic-optics/actions/workflows/tests.yml)
 [![Issues](https://img.shields.io/github/issues/hyperbolic-optics/hyperbolic-optics)](https://github.com/hyperbolic-optics/hyperbolic-optics/issues)
 
-This package provides a comprehensive suite of tools to study the reflective properties of hyperbolic materials and anisotropic structures using the 4×4 transfer matrix method. It enables easy configuration of multilayer systems, calculation of reflection coefficients, and analysis using Mueller matrices.
+Optics of anisotropic and hyperbolic materials: a 4×4 transfer-matrix engine for multilayers of any crystal, with Mueller and Jones analysis, and differentiable JAX solvers for planar stacks, gratings, 2D-periodic metasurfaces and guided modes. Metasurfaces and stacks can be read from [gdsfactory](https://gdsfactory.github.io/) layouts and PDK layer stacks, with crystal cuts stated, and used as [SAX](https://github.com/flaport/sax) circuit models.
+
 
 ---
 
@@ -54,6 +55,13 @@ pip install hyperbolic-optics
 
 ```bash
 uv add hyperbolic-optics
+```
+
+The differentiable solvers and the gdsfactory integration are optional extras:
+
+```bash
+pip install "hyperbolic-optics[jax]"         # bcm, rcwa, rcwa2d, modes, dispersion
+pip install "hyperbolic-optics[gdsfactory]"  # also gdsfactory layouts and PDK stacks
 ```
 
 ### Development Installation
@@ -121,16 +129,45 @@ print(f"Reflectance (S0): {all_params['S0']}")
 print(f"Degree of polarization: {all_params['DOP']}")
 ```
 
+The JAX solvers take arrays and differentiate through everything: here, p→s
+transmission through an x-cut LiNbO₃ film and its derivative in thickness.
+
+```python
+import jax
+import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
+from hyperbolic_optics import bcm, dispersion
+
+axis = bcm.rotation_matrix(0.0, jnp.pi / 2, jnp.pi / 4)  # optic axis in-plane, at 45°
+film = bcm.rotate_tensor(dispersion.at_wavelength("LiNbO3", 1.55), axis)
+
+
+def converted(thickness_um):
+    return bcm.solve_stack(film[None], thickness_um[None], 1.55, 0.0, 1.0, 1.45**2).T[1, 0]
+
+
+print(converted(jnp.asarray(8.0)), jax.grad(converted)(jnp.asarray(8.0)))
+```
+
+See the [user guide](https://hyperbolic-optics.github.io/hyperbolic-optics/) for
+gratings, metasurfaces, gdsfactory and SAX.
+
 ---
 
 ## Usage Examples
 
-The `examples/` folder contains simple scripts demonstrating various capabilities.
+`examples/` holds runnable scripts, e.g. `python examples/calcite.py`.
 
-Run any example with:
-```bash
-python examples/calcite.py
-```
+- **Transfer matrix:** `calcite.py`, `frequency_vs_kx.py`, `kx_vs_ky.py`,
+  `azimuthal_variation.py`, `full_sweep_3d.py`, `thickness_sweep.py`,
+  `layer_resolved_absorption.py`.
+- **Differentiable (JAX):** `optimize_polarization_converter.py`.
+- **gdsfactory and SAX** (`[gdsfactory]` extra): `moo3_disc_array_gdsfactory.py`
+  (anisotropic metasurface from a layout), `moo3_metasurface_gdsfactory.py`
+  (design → GDS → re-simulation), `metalens_gdsfactory.py`, `tfln_gdsfactory.py`
+  (a real PDK, `uv run --with lnoi400`) and `sax_otto_calcite.py`
+  (`uv run --with sax`).
 
 ---
 

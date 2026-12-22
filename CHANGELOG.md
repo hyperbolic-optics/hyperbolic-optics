@@ -9,7 +9,30 @@ All notable changes to this project are documented here. The format is based on
 Correctness work. Several of these change numbers that 0.3.0 reported, in
 regimes 0.3.0 got wrong; the affected regimes are named in each entry.
 
+### Migration from the development gdsfactory API
+
+- In `hyperbolic_optics.integrations.gdsfactory`, replace `solve_stack`,
+  `solve_grating` and `solve_crossed_grating` with `stack_response`,
+  `grating_response` and `crossed_grating_response`, respectively. The core
+  solvers and the layout-based `simulate_*` names are unchanged.
+- For `write_sparameters_stack`, replace `angle_deg` with
+  `kx=n_incident * np.sin(np.radians(angle_deg))` and use
+  `azimuth=np.radians(azimuth_deg)`. Evaluate the incident index at each
+  wavelength for dispersive media. Both writers now use the same convention.
+- The cache is keyed by evaluated simulation settings. Replace calls to
+  `component_hash` and `get_sparameters_path` with the appropriate writer
+  and pass its returned mapping directly to `model_from_npz`.
+- `turned` and `metasurface_component` now keep wafer axes fixed by default.
+  Set `rotate_materials=True` for crystals that turn with the pattern.
+- `rcwa2d.PatternedLayer` accepts an optional fifth field, `edge_width`.
+  Access its fields by name when migrating code that unpacked four values.
+
 ### Fixed
+
+- The crossed-grating normal field now follows the area centroid of the
+  pattern. A change of cell origin previously shifted the sampling grid
+  relative to the polygons and could substantially change resonant powers.
+  Harmonic phases are restored in the original layout coordinates.
 
 - **Mode direction sorting** (`Wave.wave_sorting`) for layers carrying both
   propagating and evanescent modes. Two independent defects: the
@@ -89,6 +112,24 @@ regimes 0.3.0 got wrong; the affected regimes are named in each entry.
 
 ### Added
 
+- `batching.mean_value_and_grad` accumulates JAX gradients for mean spectral
+  objectives. The MoO₃ example accepts an optional optimizer chunk size.
+- Experimental finite-width `waveguide` modes, orientation and sidewall
+  derivatives, and `electrostatics` for the LNOI400 phase-shifter example.
+- `coupling` for finite isotropic 2D slab gratings, guided two-port export
+  and radiation overlap with a Gaussian or LP01 diameter cut.
+- `fourier_ports` for the guided Bloch multiplier and finite modal
+  cascade of a slab grating with absorbing cladding strips.
+- Full-vector `butt_coupling` mode matching between finite-width
+  anisotropic guides and fibers with a gdsfactory round-trip example.
+- Experimental `vector_grating` for finite-width anisotropic surface
+  gratings with a scattered-field monitor and upward beam projection.
+  `solve_fills` reuses section modes for ridge-width sweeps. The GDS
+  example ranks three widths with a separate Meep validation script.
+- SAX models for a phase shifter, tabulated guided grating and fiber joint.
+- Optional PDK sidewall slicing for guide sections and a public LNOI400
+  push-pull modulator example with a differentiable ideal SAX interferometer.
+
 - **Differentiable solvers in JAX** (optional `jax` extra), with exact
   gradients with respect to geometry, tensors, orientations, incidence and
   wavelength:
@@ -129,9 +170,12 @@ regimes 0.3.0 got wrong; the affected regimes are named in each entry.
     gplugins-style; cache keys include evaluated materials and thicknesses.
 - **SAX** (`integrations.sax`): models of stacks, payload structures and (with
   `hog.cell_sax_model`) metasurface cells, with polarization as a port mode.
-- Examples: `tfln_gdsfactory.py` (a real PDK), `moo3_metasurface_gdsfactory.py`,
+- Examples: `moo3_disc_array_gdsfactory.py` (an anisotropic metasurface from a
+  layout), `tfln_gdsfactory.py` (a real PDK), `moo3_metasurface_gdsfactory.py`,
   `metalens_gdsfactory.py`, `sax_otto_calcite.py` and
-  `optimize_polarization_converter.py`.
+  `optimize_polarization_converter.py`, with figures in the package's style.
+- `plots.plot_map` and `plots.styled_axes` draw any 2D map or line plot in that
+  style.
 - An independent NGSolve FEM reference for a rotated biaxial periodic cell
   (`benchmarks/validation/`), checked by the tests.
 - The optional extras need JAX `>=0.9.2,<0.12` and gdsfactory `>=9.51,<10`.

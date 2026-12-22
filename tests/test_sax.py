@@ -211,3 +211,116 @@ class TestCircuits:
         grad = float(jax.grad(conversion)(0.4))
         fd = float((conversion(0.4 + 1e-6) - conversion(0.4 - 1e-6)) / 2e-6)
         assert grad == pytest.approx(fd, rel=1e-6)
+
+
+def test_phase_shifter_voltage_gradient_and_reciprocity():
+    model = hsax.phase_shifter_model(1.79, -1.3e-5, 1.55)
+    result = model(length_um=2000.0, voltage=jnp.array([-1.0, 0.0, 1.0]))
+    np.testing.assert_allclose(result["o1", "o2"], result["o2", "o1"])
+    np.testing.assert_allclose(abs(result["o1", "o2"]), 1.0)
+
+    def transmission(v):
+        return model(length_um=2000.0, voltage=v)["o1", "o2"]
+
+    _, dt = jax.jvp(transmission, (0.0,), (1.0,))
+    np.testing.assert_allclose(
+        dt / transmission(0.0), -2j * np.pi * 2000 * 1.3e-5 / 1.55, atol=1e-12
+    )
+
+
+@pytest.mark.skipif(sax is None, reason="SAX is optional")
+def test_phase_shifter_cascade():
+    model = hsax.phase_shifter_model(1.79, -1.3e-5, 1.55)
+    circuit = _circuit(
+        {
+            "instances": {"a": "ps", "b": "ps"},
+            "connections": {"a,o2": "b,o1"},
+            "ports": {"o1": "a,o1", "o2": "b,o2"},
+        },
+        {"ps": model},
+    )
+    np.testing.assert_allclose(
+        circuit(length_um=20.0, voltage=1.0)["o1", "o2"],
+        model(length_um=40.0, voltage=1.0)["o1", "o2"],
+        atol=1e-12,
+    )
+
+
+def test_guided_grating_interpolation():
+    matrices = np.array([[[0.1, 0.7j], [0.7j, 0.2]], [[0.2, 0.6j], [0.6j, 0.1]]])
+    model = hsax.guided_grating_model([1.5, 1.6], matrices)
+    through = model(wl=jnp.array([1.49, 1.5, 1.55, 1.6, 1.61]))["o1", "o2"]
+    np.testing.assert_allclose(through[1:-1], [0.7j, 0.65j, 0.6j])
+    assert np.isnan(through[0]) and np.isnan(through[-1])
+    with pytest.raises(ValueError, match="passive"):
+        hsax.guided_grating_model([1.5, 1.6], matrices * 2)
+
+
+@pytest.mark.skipif(sax is None, reason="SAX is optional")
+def test_grating_model_in_circuit():
+    from hyperbolic_optics.coupling import FiniteGrating, guided_matrix
+
+    grating = FiniteGrating(0.8, 0.5, 6, 0.4, 0.1, 2.0, 1.45)
+    samples = [guided_matrix(grating, wl, step=0.05) for wl in (1.54, 1.55, 1.56)]
+    model = hsax.guided_grating_model([1.54, 1.55, 1.56], samples)
+    circuit = _circuit(
+        {
+            "instances": {"a": "grating", "b": "grating"},
+            "connections": {"a,o2": "b,o1"},
+            "ports": {"o1": "a,o1", "o2": "b,o2"},
+        },
+        {"grating": model},
+    )
+    m = samples[1]
+    expected = m[1, 0] ** 2 / (1 - m[1, 1] * m[0, 0])
+    np.testing.assert_allclose(circuit(wl=1.55)["o1", "o2"], expected, atol=1e-10)
+
+
+def test_fiber_joint_checks_passivity_and_reciprocity():
+    with pytest.raises(ValueError, match="passive"):
+        hsax.fiber_joint_model(2 * np.eye(2), ["a", "b"])
+    with pytest.raises(ValueError, match="reciprocal"):
+        hsax.fiber_joint_model([[0, 1], [0, 0]], ["a", "b"])
+    with pytest.raises(ValueError, match="unique"):
+        hsax.fiber_joint_model(np.eye(2), ["a", "a"])
+
+
+@pytest.mark.skipif(sax is None, reason="SAX is optional")
+def test_fiber_joint_in_circuit():
+    from benchmarks.validation.butt_joint import grids
+    from hyperbolic_optics.butt_coupling import match
+
+    s = match(*grids(0.04, (4.0, 4.0)), 1.55, (0.04, 0.04), (4, 4), fiber_clad=1.45).guided_matrix(
+        2
+    )
+    model = hsax.fiber_joint_model(s, ["strip_1", "strip_2", "fiber_y", "fiber_z"])
+    circuit = _circuit(
+        {
+            "instances": {"a": "joint", "b": "joint"},
+            "connections": {"a,fiber_y": "b,fiber_y", "a,fiber_z": "b,fiber_z"},
+            "ports": {"i1": "a,strip_1", "i2": "a,strip_2", "o1": "b,strip_1", "o2": "b,strip_2"},
+        },
+        {"joint": model},
+    )
+    expected = s[:2, 2:] @ np.linalg.solve(np.eye(2) - s[2:, 2:] @ s[2:, 2:], s[2:, :2])
+    actual = circuit()
+    np.testing.assert_allclose(
+        [[actual[i, o] for i in ("i1", "i2")] for o in ("o1", "o2")], expected, atol=1e-10
+    )
+
+
+def test_push_pull_mzm():
+    slope = 1.3293157e-5
+    mzm = hsax.push_pull_model((1.84548, slope), (1.84548, -slope), 1.55)
+    length = 7300.0
+    vpi = 1.55 / (4 * length * slope)
+    s = mzm(length, jnp.linspace(0.0, vpi, 5))
+    np.testing.assert_allclose(abs(s["o1", "o3"]) ** 2 + abs(s["o1", "o4"]) ** 2, 1.0, atol=1e-10)
+    np.testing.assert_allclose(abs(s["o1", "o3"][::4]) ** 2, [1.0, 0.0], atol=1e-10)
+    for (a, b), v in s.items():
+        np.testing.assert_allclose(v, s[b, a])
+
+    def power(v):
+        return abs(mzm(length, v, jnp.pi / 2)["o1", "o3"]) ** 2
+
+    np.testing.assert_allclose(jax.grad(power)(0.0), jnp.pi / (2 * vpi), rtol=1e-9)
