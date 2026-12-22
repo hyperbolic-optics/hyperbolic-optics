@@ -889,6 +889,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#transverse-material-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transverse material maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#line-gratings-and-periodic-arrays" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -930,6 +941,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sampling-tapered-guide-sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sampling tapered guide sections
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -956,6 +984,62 @@
     
   
     Scattering Matrices and SAX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fiber-joint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fiber butt coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../finite-grating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finite slab gratings
   
 
     
@@ -1834,6 +1918,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#transverse-material-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transverse material maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#line-gratings-and-periodic-arrays" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1874,6 +1969,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sampling-tapered-guide-sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sampling tapered guide sections
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1961,30 +2073,50 @@ crystal cuts stated, draws metasurfaces cell by cell, and exports SAX models.</p
   <code>GratingResponse</code> / <code>CrossedGratingResponse</code> over <code>[wavelength, angle,
   order]</code> carry <code>r</code>, <code>t</code>, <code>R</code> and <code>T</code> (<code>[..., out, in]</code>, 0 = p, 1 = s), plus
   <code>mueller()</code> and <code>ellipsometry()</code>. <code>solver="numpy"</code> runs the eigenmode
-  engine instead of JAX; the two agree to rounding.</li>
+  engine instead of JAX; the two agree to rounding. For a <code>VerticalStack</code>
+  written by hand, <code>stack_response</code>, <code>grating_response</code> and
+  <code>crossed_grating_response</code> give the same results.</li>
 </ul>
 <p><code>examples/tfln_gdsfactory.py</code> runs this on
 <a href="https://github.com/Luxtelligence/lxt_pdk_gf">Luxtelligence's LNOI400 PDK</a>
 (<code>uv run --with lnoi400 …</code>). It reads the rib waveguide and a partially etched
 grating whose grooves are filled with SiO₂.</p>
+<h2 id="transverse-material-maps">Transverse material maps<a class="headerlink" href="#transverse-material-maps" title="Permanent link">&para;</a></h2>
+<p>Sample the rib above along layout +y. The local axes are propagation,
+left and up. For this orientation the lateral coordinate increases toward
+layout −x. Heights are absolute PDK z coordinates in µm.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">section</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">guide_section</span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">ribs</span><span class="p">,</span> <span class="n">tfln</span><span class="p">,</span> <span class="n">center_um</span><span class="o">=</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">),</span> <span class="n">y_um</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">z_um</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">],</span> <span class="n">azimuth_deg</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span> <span class="n">materials</span><span class="o">=</span><span class="n">materials</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">epsilon</span> <span class="o">=</span> <span class="n">section</span><span class="o">.</span><span class="n">permittivity</span><span class="p">(</span><span class="mf">1.55</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">assert</span> <span class="n">epsilon</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># height, lateral position, tensor row and column</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span><span class="n">epsilon</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="k">assert</span> <span class="n">epsilon</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">real</span> <span class="o">&gt;</span> <span class="mi">4</span>
+</code></pre></div>
+<p>The sampler rotates all tensor components into the local frame. A wavelength
+array adds leading axes. Geometry sampling uses the layout grid and vertical
+walls by default. See <a href="#sampling-tapered-guide-sections">tapered sections</a>.
+JAX can differentiate the material evaluation at fixed geometry.
+This supplies a material map for a mode solver. It does not compute modes.</p>
 <h2 id="line-gratings-and-periodic-arrays">Line gratings and periodic arrays<a class="headerlink" href="#line-gratings-and-periodic-arrays" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics</span><span class="w"> </span><span class="kn">import</span> <span class="n">rcwa</span><span class="p">,</span> <span class="n">rcwa2d</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">component</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">line_grating</span><span class="p">(</span><span class="n">period_um</span><span class="o">=</span><span class="mf">2.65</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">n_periods</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">component</span><span class="o">.</span><span class="n">write_gds</span><span class="p">(</span><span class="s2">&quot;absorber.gds&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">grating</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">extract_line_grating</span><span class="p">(</span><span class="n">gf</span><span class="o">.</span><span class="n">import_gds</span><span class="p">(</span><span class="s2">&quot;absorber.gds&quot;</span><span class="p">),</span> <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">stack</span> <span class="o">=</span> <span class="p">[</span><span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">0.148</span><span class="p">,</span> <span class="s2">&quot;hBN&quot;</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mf">1.0</span><span class="p">),</span> <span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">1.48</span><span class="p">,</span> <span class="mf">1.85</span><span class="p">)]</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">rcwa</span><span class="o">.</span><span class="n">solve_grating</span><span class="p">(</span><span class="n">hog</span><span class="o">.</span><span class="n">grating_layers</span><span class="p">(</span><span class="n">grating</span><span class="p">,</span> <span class="n">stack</span><span class="p">,</span> <span class="mf">1e4</span> <span class="o">/</span> <span class="mi">1500</span><span class="p">),</span> <span class="n">grating</span><span class="o">.</span><span class="n">period_um</span><span class="p">,</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>                            <span class="mf">1e4</span> <span class="o">/</span> <span class="mi">1500</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">11.7</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">disc</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">rcwa2d</span><span class="o">.</span><span class="n">ellipse</span><span class="p">((</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">),</span> <span class="mi">48</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">array</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">periodic_array</span><span class="p">(</span><span class="n">period_um</span><span class="o">=</span><span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="n">polygons</span><span class="o">=</span><span class="p">(</span><span class="n">disc</span><span class="p">,),</span> <span class="n">n_cells</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>                           <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">cell</span><span class="p">,</span> <span class="n">stack</span><span class="p">,</span> <span class="n">response</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">simulate_crossed_grating</span><span class="p">(</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">array</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">tfln</span><span class="p">,</span> <span class="n">wavelengths_um</span><span class="o">=</span><span class="p">[</span><span class="mf">1.55</span><span class="p">],</span> <span class="n">angles_deg</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">],</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="n">max_order</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">materials</span><span class="o">=</span><span class="n">materials</span><span class="p">,</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="p">)</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">response</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>      <span class="c1"># [out, in] of the zeroth order</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics</span><span class="w"> </span><span class="kn">import</span> <span class="n">rcwa</span><span class="p">,</span> <span class="n">rcwa2d</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">component</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">line_grating</span><span class="p">(</span><span class="n">period_um</span><span class="o">=</span><span class="mf">2.65</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">n_periods</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">component</span><span class="o">.</span><span class="n">write_gds</span><span class="p">(</span><span class="s2">&quot;absorber.gds&quot;</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">grating</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">extract_line_grating</span><span class="p">(</span><span class="n">gf</span><span class="o">.</span><span class="n">import_gds</span><span class="p">(</span><span class="s2">&quot;absorber.gds&quot;</span><span class="p">),</span> <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">stack</span> <span class="o">=</span> <span class="p">[</span><span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">0.148</span><span class="p">,</span> <span class="s2">&quot;hBN&quot;</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mf">1.0</span><span class="p">),</span> <span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">1.48</span><span class="p">,</span> <span class="mf">1.85</span><span class="p">)]</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">result</span> <span class="o">=</span> <span class="n">rcwa</span><span class="o">.</span><span class="n">solve_grating</span><span class="p">(</span><span class="n">hog</span><span class="o">.</span><span class="n">grating_layers</span><span class="p">(</span><span class="n">grating</span><span class="p">,</span> <span class="n">stack</span><span class="p">,</span> <span class="mf">1e4</span> <span class="o">/</span> <span class="mi">1500</span><span class="p">),</span> <span class="n">grating</span><span class="o">.</span><span class="n">period_um</span><span class="p">,</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>                            <span class="mf">1e4</span> <span class="o">/</span> <span class="mi">1500</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">11.7</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">disc</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">rcwa2d</span><span class="o">.</span><span class="n">ellipse</span><span class="p">((</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">),</span> <span class="mi">48</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">array</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">periodic_array</span><span class="p">(</span><span class="n">period_um</span><span class="o">=</span><span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="n">polygons</span><span class="o">=</span><span class="p">(</span><span class="n">disc</span><span class="p">,),</span> <span class="n">n_cells</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>                           <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">cell</span><span class="p">,</span> <span class="n">stack</span><span class="p">,</span> <span class="n">response</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">simulate_crossed_grating</span><span class="p">(</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="n">array</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">tfln</span><span class="p">,</span> <span class="n">wavelengths_um</span><span class="o">=</span><span class="p">[</span><span class="mf">1.55</span><span class="p">],</span> <span class="n">angles_deg</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">],</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">max_order</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">materials</span><span class="o">=</span><span class="n">materials</span><span class="p">,</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p">)</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">response</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">order</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>      <span class="c1"># [out, in] of the zeroth order</span>
 </code></pre></div>
 <ul>
 <li>The PCells snap every vertex and lattice vector to the layout grid, so the
@@ -1997,9 +2129,33 @@ grating whose grooves are filled with SiO₂.</p>
   (fill, polygons, thicknesses, wavelength), so designs can be optimised and
   then drawn.</li>
 </ul>
-<p><code>examples/moo3_metasurface_gdsfactory.py</code> optimises α-MoO₃ pillars and the
-crystal's in-plane angle for cross-polarized reflection, then draws, reads back
-and re-simulates the design.</p>
+<p><code>examples/moo3_disc_array_gdsfactory.py</code> solves round α-MoO₃ discs on gold,
+drawn with <code>periodic_array</code> and read through a <code>LayerStack</code>: their absorption
+appears for light polarized along [100] and turns with the crystal, not the
+layout. <code>examples/moo3_metasurface_gdsfactory.py</code> optimises α-MoO₃ pillars and
+the crystal's in-plane angle for cross-polarized reflection, then draws, reads
+back and re-simulates the design.</p>
+<p>The default run takes 100 Adam steps at 81 harmonics. It checks all five
+design frequencies at 81, 121 and 169 harmonics. The example allows an
+absolute spread of 0.01 in reflectance and 0.05 in each of six slopes.
+Each slope is the derivative of mean cross-polarized reflectance with
+respect to a parameter multiplied by its allowed range. These illustrative
+tolerances measure sensitivity to Fourier truncation.</p>
+<p>For a short run with one optional higher-resolution retry, use</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>gdsfactory<span class="w"> </span>python<span class="w"> </span>examples/moo3_metasurface_gdsfactory.py<span class="w"> </span>--steps<span class="w"> </span><span class="m">1</span><span class="w"> </span>--retry-steps<span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<p>If the first check fails, a positive <code>--retry-steps</code> restarts Adam from
+that design at 121 harmonics and repeats the check at 121, 169 and 225.
+Retries are off by default. The exported GDS spectrum gets a separate
+81, 121 and 225 harmonic check at the five design frequencies, every
+fourth point of the broader spectrum and the largest model-to-layout
+discrepancy. In <code>examples/output/moo3_convergence.json</code>, <code>converged</code> requires
+the last design and GDS spectrum to pass and the layout to agree with
+the model within 0.01 at all 45 frequencies at 81 harmonics. The
+<code>layout_comparison</code> entry stores both spectra and the worst frequency.
+This includes the change from 48 to 64 ellipse vertices and GDS rounding.
+The example still
+writes the layout for diagnosis when either fails.</p>
 <h2 id="metasurfaces-with-different-cells-at-every-site">Metasurfaces with different cells at every site<a class="headerlink" href="#metasurfaces-with-different-cells-at-every-site" title="Permanent link">&para;</a></h2>
 <p>A cell is a <code>VerticalStack</code> whose layers carry their own <code>polygons</code>, about
 the cell's centre; each layer has its own material, thickness, shapes and
@@ -2007,44 +2163,44 @@ orientation. <code>cell_from_pdk</code> reads one from a centred layout through 
 gaps become ambient spacers, shapes crossing the cell's edge wrap around, the
 lowest interval must be uniform, and each other interval may hold at most two
 materials.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">mask</span> <span class="o">=</span> <span class="n">gf</span><span class="o">.</span><span class="n">Component</span><span class="p">()</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">mask</span><span class="o">.</span><span class="n">add_polygon</span><span class="p">([(</span><span class="o">-</span><span class="mf">0.12</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.12</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)],</span> <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">pdk_cell</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">cell_from_pdk</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">tfln</span><span class="p">,</span> <span class="p">((</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)),</span> <span class="n">materials</span><span class="o">=</span><span class="n">materials</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">mask</span> <span class="o">=</span> <span class="n">gf</span><span class="o">.</span><span class="n">Component</span><span class="p">()</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">mask</span><span class="o">.</span><span class="n">add_polygon</span><span class="p">([(</span><span class="o">-</span><span class="mf">0.12</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.12</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)],</span> <span class="n">layer</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">pdk_cell</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">cell_from_pdk</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">tfln</span><span class="p">,</span> <span class="p">((</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)),</span> <span class="n">materials</span><span class="o">=</span><span class="n">materials</span><span class="p">)</span>
 </code></pre></div>
 <p><code>sidewall_slices=N</code> models tapered levels by N slices, from the PDK's
 <code>sidewall_angle</code>, <code>width_to_z</code> and scalar <code>bias</code>; otherwise walls are vertical
 and a warning names the ignored process geometry.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics</span><span class="w"> </span><span class="kn">import</span> <span class="n">metasurfaces</span> <span class="k">as</span> <span class="n">ms</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">ln</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">Oriented</span><span class="p">(</span><span class="s2">&quot;LiNbO3&quot;</span><span class="p">,</span> <span class="n">hog</span><span class="o">.</span><span class="n">x_cut</span><span class="p">(</span><span class="mf">0.0</span><span class="p">))</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">fin</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="o">-</span><span class="mf">0.125</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.125</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.125</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.125</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]]),)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">cell</span><span class="p">(</span><span class="n">twist_deg</span><span class="p">,</span> <span class="n">n_twisted</span><span class="p">):</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;n LiNbO3 films, each turned twist_deg further, under a TiO2 fin.&quot;&quot;&quot;</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">films</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">ln</span><span class="p">,</span> <span class="n">rotation_deg</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">k</span> <span class="o">*</span> <span class="n">twist_deg</span><span class="p">))</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>                  <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_twisted</span><span class="p">))</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">top</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">2.4</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">polygons</span><span class="o">=</span><span class="n">fin</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;fin&quot;</span><span class="p">)</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="k">return</span> <span class="n">hog</span><span class="o">.</span><span class="n">VerticalStack</span><span class="p">(</span><span class="n">films</span> <span class="o">+</span> <span class="p">(</span><span class="n">top</span><span class="p">,),</span> <span class="n">incident</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">exit</span><span class="o">=</span><span class="mf">1.45</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="n">lattice</span> <span class="o">=</span> <span class="p">((</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">))</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="n">sites</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">[</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">cell</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">cell</span><span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="n">layout</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">metasurface_component</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="p">[(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>                                   <span class="n">lattice</span><span class="p">,</span> <span class="n">rotations_rad</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">])</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="n">layout</span><span class="o">.</span><span class="n">write_gds</span><span class="p">(</span><span class="s2">&quot;metasurface.gds&quot;</span><span class="p">)</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="n">sites_back</span><span class="p">,</span> <span class="n">cells_back</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">read_metasurface</span><span class="p">(</span><span class="n">gf</span><span class="o">.</span><span class="n">import_gds</span><span class="p">(</span><span class="s2">&quot;metasurface.gds&quot;</span><span class="p">))</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">cell_sax_model</span><span class="p">(</span><span class="n">cells_back</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lattice</span><span class="p">,</span> <span class="n">max_order</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>   <span class="c1"># SAX: wl, kx, azimuth</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="n">model</span><span class="p">(</span><span class="n">wl</span><span class="o">=</span><span class="mf">0.633</span><span class="p">)[</span><span class="s2">&quot;top@p&quot;</span><span class="p">,</span> <span class="s2">&quot;bottom@s&quot;</span><span class="p">]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics</span><span class="w"> </span><span class="kn">import</span> <span class="n">metasurfaces</span> <span class="k">as</span> <span class="n">ms</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">ln</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">Oriented</span><span class="p">(</span><span class="s2">&quot;LiNbO3&quot;</span><span class="p">,</span> <span class="n">hog</span><span class="o">.</span><span class="n">x_cut</span><span class="p">(</span><span class="mf">0.0</span><span class="p">))</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">fin</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="o">-</span><span class="mf">0.125</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.125</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.125</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.125</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">]]),)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">cell</span><span class="p">(</span><span class="n">twist_deg</span><span class="p">,</span> <span class="n">n_twisted</span><span class="p">):</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;n LiNbO3 films, each turned twist_deg further, under a TiO2 fin.&quot;&quot;&quot;</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="n">films</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">ln</span><span class="p">,</span> <span class="n">rotation_deg</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">k</span> <span class="o">*</span> <span class="n">twist_deg</span><span class="p">))</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>                  <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_twisted</span><span class="p">))</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">top</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">StackLayer</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">2.4</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">polygons</span><span class="o">=</span><span class="n">fin</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;fin&quot;</span><span class="p">)</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="k">return</span> <span class="n">hog</span><span class="o">.</span><span class="n">VerticalStack</span><span class="p">(</span><span class="n">films</span> <span class="o">+</span> <span class="p">(</span><span class="n">top</span><span class="p">,),</span> <span class="n">incident</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">exit</span><span class="o">=</span><span class="mf">1.45</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="n">lattice</span> <span class="o">=</span> <span class="p">((</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">))</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="n">sites</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]])</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="n">cells</span> <span class="o">=</span> <span class="p">[</span><span class="n">cell</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">cell</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">cell</span><span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="n">layout</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">metasurface_component</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">cells</span><span class="p">,</span> <span class="p">[(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>                                   <span class="n">lattice</span><span class="p">,</span> <span class="n">rotations_rad</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">])</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="n">layout</span><span class="o">.</span><span class="n">write_gds</span><span class="p">(</span><span class="s2">&quot;metasurface.gds&quot;</span><span class="p">)</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="n">sites_back</span><span class="p">,</span> <span class="n">cells_back</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">read_metasurface</span><span class="p">(</span><span class="n">gf</span><span class="o">.</span><span class="n">import_gds</span><span class="p">(</span><span class="s2">&quot;metasurface.gds&quot;</span><span class="p">))</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">cell_sax_model</span><span class="p">(</span><span class="n">cells_back</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lattice</span><span class="p">,</span> <span class="n">max_order</span><span class="o">=</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>   <span class="c1"># SAX: wl, kx, azimuth</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="n">model</span><span class="p">(</span><span class="n">wl</span><span class="o">=</span><span class="mf">0.633</span><span class="p">)[</span><span class="s2">&quot;top@p&quot;</span><span class="p">,</span> <span class="s2">&quot;bottom@s&quot;</span><span class="p">]</span>
 </code></pre></div>
 <ul>
 <li><strong>Layout.</strong> Each distinct cell is drawn once, level <code>k</code> on <code>layers[k]</code>,
   with its materials in the cell's <code>info</code>; every site is a reference, turned
-  if asked (the lattice never turns). Crystals turn with the reference unless
-  <code>rotate_materials=False</code> (a mask on a wafer with fixed axes; <code>hog.turned</code>
-  takes the same flag). Shapes that, turned, overlap each other or their
+  if asked (the lattice never turns). Only the mask turns, as for a pattern
+  etched into a wafer; <code>rotate_materials=True</code> turns the crystals too, as for
+  placed flakes (<code>hog.turned</code> takes the same flag). Shapes that, turned, overlap each other or their
   periodic images are refused; off-grid vertices warn.</li>
 <li><strong>Reading back.</strong> <code>read_metasurface</code> gives each site's cell, geometry from
   the drawn polygons and materials from <code>info</code> (callables by name, through
@@ -2069,17 +2225,18 @@ and a warning names the ignored process geometry.</p>
 <li><code>hog.stack_sax_model(stack)</code> and <code>hog.cell_sax_model(cell, lattice)</code> give
   SAX models of a stack and of a cell's zeroth order (see <a href="../sax/">SAX</a>).</li>
 <li><code>hog.write_sparameters_stack</code> and <code>hog.write_sparameters_cell</code> cache them
-  gplugins-style as <code>.npz</code>, keyed on the evaluated materials and thicknesses;
+  gplugins-style as <code>.npz</code>, keyed on the evaluated physics only, with <code>kx</code> and
+  <code>azimuth</code> as in the SAX models;
   <code>hog.model_from_npz</code> reads one back with the polarization modes kept.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">strip</span> <span class="o">=</span> <span class="n">gf</span><span class="o">.</span><span class="n">components</span><span class="o">.</span><span class="n">straight</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">sp</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">write_sparameters_stack</span><span class="p">(</span><span class="n">strip</span><span class="p">,</span> <span class="n">gf</span><span class="o">.</span><span class="n">get_active_pdk</span><span class="p">()</span><span class="o">.</span><span class="n">layer_stack</span><span class="p">,</span> <span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>                                 <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.6</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">angle_deg</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">dirpath</span><span class="o">=</span><span class="s2">&quot;sparameters&quot;</span><span class="p">)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">hog</span><span class="o">.</span><span class="n">model_from_npz</span><span class="p">(</span><span class="n">sp</span><span class="p">)(</span><span class="n">wl</span><span class="o">=</span><span class="mf">1.55</span><span class="p">)[(</span><span class="s2">&quot;top@p&quot;</span><span class="p">,</span> <span class="s2">&quot;bottom@s&quot;</span><span class="p">)]</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">cell_sp</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">write_sparameters_cell</span><span class="p">(</span><span class="n">cells_back</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lattice</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.63</span><span class="p">,</span> <span class="mf">0.64</span><span class="p">],</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>                                    <span class="n">max_order</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">dirpath</span><span class="o">=</span><span class="s2">&quot;sparameters&quot;</span><span class="p">)</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">hog</span><span class="o">.</span><span class="n">model_from_npz</span><span class="p">(</span><span class="n">cell_sp</span><span class="p">)(</span><span class="n">wl</span><span class="o">=</span><span class="mf">0.633</span><span class="p">)[(</span><span class="s2">&quot;top@p&quot;</span><span class="p">,</span> <span class="s2">&quot;bottom@s&quot;</span><span class="p">)]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">strip</span> <span class="o">=</span> <span class="n">gf</span><span class="o">.</span><span class="n">components</span><span class="o">.</span><span class="n">straight</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">sp</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">write_sparameters_stack</span><span class="p">(</span><span class="n">strip</span><span class="p">,</span> <span class="n">gf</span><span class="o">.</span><span class="n">get_active_pdk</span><span class="p">()</span><span class="o">.</span><span class="n">layer_stack</span><span class="p">,</span> <span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>                                 <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.6</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">kx</span><span class="o">=</span><span class="mf">0.34</span><span class="p">,</span> <span class="n">dirpath</span><span class="o">=</span><span class="s2">&quot;sparameters&quot;</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">hog</span><span class="o">.</span><span class="n">model_from_npz</span><span class="p">(</span><span class="n">sp</span><span class="p">)(</span><span class="n">wl</span><span class="o">=</span><span class="mf">1.55</span><span class="p">)[(</span><span class="s2">&quot;top@p&quot;</span><span class="p">,</span> <span class="s2">&quot;bottom@s&quot;</span><span class="p">)]</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">cell_sp</span> <span class="o">=</span> <span class="n">hog</span><span class="o">.</span><span class="n">write_sparameters_cell</span><span class="p">(</span><span class="n">cells_back</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lattice</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.63</span><span class="p">,</span> <span class="mf">0.64</span><span class="p">],</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>                                    <span class="n">max_order</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">dirpath</span><span class="o">=</span><span class="s2">&quot;sparameters&quot;</span><span class="p">)</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">hog</span><span class="o">.</span><span class="n">model_from_npz</span><span class="p">(</span><span class="n">cell_sp</span><span class="p">)(</span><span class="n">wl</span><span class="o">=</span><span class="mf">0.633</span><span class="p">)[(</span><span class="s2">&quot;top@p&quot;</span><span class="p">,</span> <span class="s2">&quot;bottom@s&quot;</span><span class="p">)]</span>
 </code></pre></div>
 <p>For a PDK cell, pass <code>hog.cell_from_pdk(component, layer_stack, lattice, materials)</code>
 to <code>write_sparameters_cell</code>.</p>
@@ -2109,8 +2266,8 @@ to <code>write_sparameters_cell</code>.</p>
 <td>Local periodicity and scalar propagation</td>
 </tr>
 <tr>
-<td>Guided waveguide ports or a waveguide/free-space bridge</td>
-<td>Not provided</td>
+<td>Guided slab ports</td>
+<td><a href="../finite-grating/">Finite 2D grating</a> with a separate isotropic solver and a projected fiber slice</td>
 </tr>
 <tr>
 <td>Independent full-wave comparison</td>
@@ -2124,6 +2281,17 @@ to <code>write_sparameters_cell</code>.</p>
 <li>Gradients with respect to edge positions can ripple on hyperbolic ridges;
   see <a href="../gratings/#gradients-with-respect-to-geometry-on-hyperbolic-ridges">Gratings</a>.</li>
 </ul>
+<h3 id="sampling-tapered-guide-sections">Sampling tapered guide sections<a class="headerlink" href="#sampling-tapered-guide-sections" title="Permanent link">&para;</a></h3>
+<p>Set <code>sidewall_slices=N</code> in <code>hog.guide_section</code> to sample a PDK's sloped
+walls. The default 0 retains vertical walls. For each sloped level,
+N equal height intervals use the midpoint offset from the reference
+height <code>zmin + width_to_z * thickness</code>. Positive angles widen the
+mask below this height. Scalar bias adds a constant distance per edge.
+Mask offsets round to the layout database unit before the transverse
+cut. Wafer levels cover the full section. Profiles using <code>z_to_bias</code>
+or directional biases are unsupported. Refine the transverse grid
+and the slice count together. A coarse grid can hide small offsets.
+See the <a href="../modes/#public-push-pull-modulator">LNOI400 push-pull example</a>.</p>
 
 
 

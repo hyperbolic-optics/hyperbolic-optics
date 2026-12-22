@@ -877,6 +877,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#spectral-gradients-with-limited-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spectral gradients with limited memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limitations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -995,6 +1006,62 @@
     
   
     Scattering Matrices and SAX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fiber-joint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fiber butt coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../finite-grating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finite slab gratings
   
 
     
@@ -1945,6 +2012,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#spectral-gradients-with-limited-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spectral gradients with limited memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limitations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2030,6 +2108,8 @@ and <code>mu=</code> takes permeability tensors in the same layout.</p>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">jax</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">objective</span><span class="p">)(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="mf">3.6</span><span class="p">))</span>
 </code></pre></div>
 <p>Wrap repeated calls in <code>jax.jit(..., static_argnames="doublings")</code>.
+<code>plots.plot_map(x, y, values, xlabel)</code> draws any such map in the package's
+style, and <code>plots.styled_axes()</code> gives a styled figure for line plots.
 <code>examples/optimize_polarization_converter.py</code> optimises a film's thickness and
 axis angle with Adam, then re-checks the result with <code>Structure</code>.</p>
 <h3 id="fields-and-layer-resolved-absorption">Fields and layer-resolved absorption<a class="headerlink" href="#fields-and-layer-resolved-absorption" title="Permanent link">&para;</a></h3>
@@ -2076,6 +2156,25 @@ singular inverse. The start-up series is derived independently of the paper's
 supplement: a related implementation, not a reproduction.</p>
 <p>Tests: <code>tests/test_bcm.py</code> (closed forms, the NumPy engine to ~1e-14,
 gradients, energy) and <code>tests/test_crystal_substrates.py</code>.</p>
+<h2 id="spectral-gradients-with-limited-memory">Spectral gradients with limited memory<a class="headerlink" href="#spectral-gradients-with-limited-memory" title="Permanent link">&para;</a></h2>
+<p>For an objective that averages independent wavelength samples, accumulate
+the mean and parameter gradients in blocks. Choose a fixed block size and
+return one real scalar per wavelength. The final block can be shorter.
+The helper pads it with the last wavelength and masks the duplicates.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics.batching</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_value_and_grad</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">conversion</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">wl</span><span class="p">):</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">return</span> <span class="n">bcm</span><span class="o">.</span><span class="n">solve_stack</span><span class="p">(</span><span class="n">film</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">d</span><span class="p">,</span> <span class="n">wl</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.52</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">evaluate</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">jit</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">,</span> <span class="n">wl</span><span class="p">:</span> <span class="n">mean_value_and_grad</span><span class="p">(</span><span class="n">conversion</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">wl</span><span class="p">,</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">8</span><span class="p">))</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">mean_power</span><span class="p">,</span> <span class="n">thickness_gradient</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">3.6</span><span class="p">]),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mi">41</span><span class="p">))</span>
+</code></pre></div>
+<p>The helper differentiates each block before summing. It requires independent
+samples and a mean objective. A fit that normalizes by the largest value
+over the entire spectrum would couple different blocks. Smaller blocks can
+reduce memory at the cost of throughput. Measure on the target device.
+The MoO₃ example accepts <code>--chunk-size 2</code> for the Adam iterations.
+Its separate convergence checks still evaluate the whole design band.</p>
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>solve_stack</code> and <code>stack_smatrix</code> need isotropic, lossless half-spaces;

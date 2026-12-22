@@ -871,6 +871,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../user-guide/fiber-joint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fiber butt coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/finite-grating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finite slab gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../user-guide/modes/" class="md-nav__link">
         
   
@@ -2539,6 +2595,9 @@ overlap one another or their periodic images (overlaps add).</p>
 
 
         <p>One layer: a background material and non-overlapping :class:<code>Shape</code> s.</p>
+<p>Optional <code>edge_width</code> is the width of a box filter in fractional lattice
+coordinates along both primitive vectors. Use it for optimization and
+recheck the hard polygons with <code>edge_width=None</code> before accepting a design.</p>
 
 
 
@@ -2647,11 +2706,11 @@ overlap one another or their periodic images (overlaps add).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>hyperbolic_optics/rcwa2d.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-168">168</a></span>
-<span class="normal"><a href="#__codelineno-0-169">169</a></span>
-<span class="normal"><a href="#__codelineno-0-170">170</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-168" name="__codelineno-0-168"></a><span class="k">def</span><span class="w"> </span><span class="nf">uniform</span><span class="p">(</span><span class="n">eps</span><span class="p">,</span> <span class="n">thickness_um</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternedLayer</span><span class="p">:</span>
-<a id="__codelineno-0-169" name="__codelineno-0-169"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An unpatterned layer.&quot;&quot;&quot;</span>
-<a id="__codelineno-0-170" name="__codelineno-0-170"></a>    <span class="k">return</span> <span class="n">PatternedLayer</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">thickness_um</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">eps</span><span class="p">),</span> <span class="p">(),</span> <span class="n">mu</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#__codelineno-0-176">176</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-174" name="__codelineno-0-174"></a><span class="k">def</span><span class="w"> </span><span class="nf">uniform</span><span class="p">(</span><span class="n">eps</span><span class="p">,</span> <span class="n">thickness_um</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternedLayer</span><span class="p">:</span>
+<a id="__codelineno-0-175" name="__codelineno-0-175"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;An unpatterned layer.&quot;&quot;&quot;</span>
+<a id="__codelineno-0-176" name="__codelineno-0-176"></a>    <span class="k">return</span> <span class="n">PatternedLayer</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">thickness_um</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">eps</span><span class="p">),</span> <span class="p">(),</span> <span class="n">mu</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2676,29 +2735,29 @@ overlap one another or their periodic images (overlaps add).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>hyperbolic_optics/rcwa2d.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-173">173</a></span>
-<span class="normal"><a href="#__codelineno-0-174">174</a></span>
-<span class="normal"><a href="#__codelineno-0-175">175</a></span>
-<span class="normal"><a href="#__codelineno-0-176">176</a></span>
-<span class="normal"><a href="#__codelineno-0-177">177</a></span>
-<span class="normal"><a href="#__codelineno-0-178">178</a></span>
-<span class="normal"><a href="#__codelineno-0-179">179</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-179">179</a></span>
 <span class="normal"><a href="#__codelineno-0-180">180</a></span>
 <span class="normal"><a href="#__codelineno-0-181">181</a></span>
 <span class="normal"><a href="#__codelineno-0-182">182</a></span>
 <span class="normal"><a href="#__codelineno-0-183">183</a></span>
-<span class="normal"><a href="#__codelineno-0-184">184</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-173" name="__codelineno-0-173"></a><span class="k">def</span><span class="w"> </span><span class="nf">rectangle</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
-<a id="__codelineno-0-174" name="__codelineno-0-174"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Vertices ``[4, 2]`` of an axis-aligned rectangle (differentiable in both).&quot;&quot;&quot;</span>
-<a id="__codelineno-0-175" name="__codelineno-0-175"></a>    <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="n">center</span>
-<a id="__codelineno-0-176" name="__codelineno-0-176"></a>    <span class="n">hx</span><span class="p">,</span> <span class="n">hy</span> <span class="o">=</span> <span class="n">size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
-<a id="__codelineno-0-177" name="__codelineno-0-177"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span>
-<a id="__codelineno-0-178" name="__codelineno-0-178"></a>        <span class="p">[</span>
-<a id="__codelineno-0-179" name="__codelineno-0-179"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">-</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">hy</span><span class="p">]),</span>
-<a id="__codelineno-0-180" name="__codelineno-0-180"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">+</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">hy</span><span class="p">]),</span>
-<a id="__codelineno-0-181" name="__codelineno-0-181"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">+</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">hy</span><span class="p">]),</span>
-<a id="__codelineno-0-182" name="__codelineno-0-182"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">-</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">hy</span><span class="p">]),</span>
-<a id="__codelineno-0-183" name="__codelineno-0-183"></a>        <span class="p">]</span>
-<a id="__codelineno-0-184" name="__codelineno-0-184"></a>    <span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-184">184</a></span>
+<span class="normal"><a href="#__codelineno-0-185">185</a></span>
+<span class="normal"><a href="#__codelineno-0-186">186</a></span>
+<span class="normal"><a href="#__codelineno-0-187">187</a></span>
+<span class="normal"><a href="#__codelineno-0-188">188</a></span>
+<span class="normal"><a href="#__codelineno-0-189">189</a></span>
+<span class="normal"><a href="#__codelineno-0-190">190</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-179" name="__codelineno-0-179"></a><span class="k">def</span><span class="w"> </span><span class="nf">rectangle</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
+<a id="__codelineno-0-180" name="__codelineno-0-180"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Vertices ``[4, 2]`` of an axis-aligned rectangle (differentiable in both).&quot;&quot;&quot;</span>
+<a id="__codelineno-0-181" name="__codelineno-0-181"></a>    <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">=</span> <span class="n">center</span>
+<a id="__codelineno-0-182" name="__codelineno-0-182"></a>    <span class="n">hx</span><span class="p">,</span> <span class="n">hy</span> <span class="o">=</span> <span class="n">size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span>
+<a id="__codelineno-0-183" name="__codelineno-0-183"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span>
+<a id="__codelineno-0-184" name="__codelineno-0-184"></a>        <span class="p">[</span>
+<a id="__codelineno-0-185" name="__codelineno-0-185"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">-</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">hy</span><span class="p">]),</span>
+<a id="__codelineno-0-186" name="__codelineno-0-186"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">+</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">-</span> <span class="n">hy</span><span class="p">]),</span>
+<a id="__codelineno-0-187" name="__codelineno-0-187"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">+</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">hy</span><span class="p">]),</span>
+<a id="__codelineno-0-188" name="__codelineno-0-188"></a>            <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">cx</span> <span class="o">-</span> <span class="n">hx</span><span class="p">,</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">hy</span><span class="p">]),</span>
+<a id="__codelineno-0-189" name="__codelineno-0-189"></a>        <span class="p">]</span>
+<a id="__codelineno-0-190" name="__codelineno-0-190"></a>    <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2725,29 +2784,29 @@ removes the leading-order polygon error in the zeroth Fourier coefficient.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>hyperbolic_optics/rcwa2d.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-187">187</a></span>
-<span class="normal"><a href="#__codelineno-0-188">188</a></span>
-<span class="normal"><a href="#__codelineno-0-189">189</a></span>
-<span class="normal"><a href="#__codelineno-0-190">190</a></span>
-<span class="normal"><a href="#__codelineno-0-191">191</a></span>
-<span class="normal"><a href="#__codelineno-0-192">192</a></span>
-<span class="normal"><a href="#__codelineno-0-193">193</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-193">193</a></span>
 <span class="normal"><a href="#__codelineno-0-194">194</a></span>
 <span class="normal"><a href="#__codelineno-0-195">195</a></span>
 <span class="normal"><a href="#__codelineno-0-196">196</a></span>
 <span class="normal"><a href="#__codelineno-0-197">197</a></span>
-<span class="normal"><a href="#__codelineno-0-198">198</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-187" name="__codelineno-0-187"></a><span class="k">def</span><span class="w"> </span><span class="nf">ellipse</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">radii</span><span class="p">,</span> <span class="n">n_vertices</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="n">rotation_rad</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
-<a id="__codelineno-0-188" name="__codelineno-0-188"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Vertices ``[n, 2]`` of an ellipse, as a polygon of equal area.</span>
-<a id="__codelineno-0-189" name="__codelineno-0-189"></a>
-<a id="__codelineno-0-190" name="__codelineno-0-190"></a><span class="sd">    The radius is scaled so the polygon&#39;s area equals the ellipse&#39;s, which</span>
-<a id="__codelineno-0-191" name="__codelineno-0-191"></a><span class="sd">    removes the leading-order polygon error in the zeroth Fourier coefficient.</span>
-<a id="__codelineno-0-192" name="__codelineno-0-192"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-193" name="__codelineno-0-193"></a>    <span class="n">angle</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_vertices</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_vertices</span>
-<a id="__codelineno-0-194" name="__codelineno-0-194"></a>    <span class="n">scale</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_vertices</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">n_vertices</span><span class="p">)))</span>
-<a id="__codelineno-0-195" name="__codelineno-0-195"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">radii</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
-<a id="__codelineno-0-196" name="__codelineno-0-196"></a>    <span class="n">y</span> <span class="o">=</span> <span class="n">radii</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
-<a id="__codelineno-0-197" name="__codelineno-0-197"></a>    <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">rotation_rad</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">rotation_rad</span><span class="p">)</span>
-<a id="__codelineno-0-198" name="__codelineno-0-198"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="n">x</span> <span class="o">-</span> <span class="n">s</span> <span class="o">*</span> <span class="n">y</span><span class="p">,</span> <span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">s</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="n">y</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-198">198</a></span>
+<span class="normal"><a href="#__codelineno-0-199">199</a></span>
+<span class="normal"><a href="#__codelineno-0-200">200</a></span>
+<span class="normal"><a href="#__codelineno-0-201">201</a></span>
+<span class="normal"><a href="#__codelineno-0-202">202</a></span>
+<span class="normal"><a href="#__codelineno-0-203">203</a></span>
+<span class="normal"><a href="#__codelineno-0-204">204</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-193" name="__codelineno-0-193"></a><span class="k">def</span><span class="w"> </span><span class="nf">ellipse</span><span class="p">(</span><span class="n">center</span><span class="p">,</span> <span class="n">radii</span><span class="p">,</span> <span class="n">n_vertices</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="n">rotation_rad</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
+<a id="__codelineno-0-194" name="__codelineno-0-194"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Vertices ``[n, 2]`` of an ellipse, as a polygon of equal area.</span>
+<a id="__codelineno-0-195" name="__codelineno-0-195"></a>
+<a id="__codelineno-0-196" name="__codelineno-0-196"></a><span class="sd">    The radius is scaled so the polygon&#39;s area equals the ellipse&#39;s, which</span>
+<a id="__codelineno-0-197" name="__codelineno-0-197"></a><span class="sd">    removes the leading-order polygon error in the zeroth Fourier coefficient.</span>
+<a id="__codelineno-0-198" name="__codelineno-0-198"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-199" name="__codelineno-0-199"></a>    <span class="n">angle</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_vertices</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_vertices</span>
+<a id="__codelineno-0-200" name="__codelineno-0-200"></a>    <span class="n">scale</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_vertices</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">n_vertices</span><span class="p">)))</span>
+<a id="__codelineno-0-201" name="__codelineno-0-201"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">radii</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+<a id="__codelineno-0-202" name="__codelineno-0-202"></a>    <span class="n">y</span> <span class="o">=</span> <span class="n">radii</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+<a id="__codelineno-0-203" name="__codelineno-0-203"></a>    <span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">rotation_rad</span><span class="p">),</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">rotation_rad</span><span class="p">)</span>
+<a id="__codelineno-0-204" name="__codelineno-0-204"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">center</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="n">x</span> <span class="o">-</span> <span class="n">s</span> <span class="o">*</span> <span class="n">y</span><span class="p">,</span> <span class="n">center</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">s</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">c</span> <span class="o">*</span> <span class="n">y</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2807,13 +2866,7 @@ integral is closed-form. <code>g = 0</code> gives the area.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>hyperbolic_optics/rcwa2d.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-206">206</a></span>
-<span class="normal"><a href="#__codelineno-0-207">207</a></span>
-<span class="normal"><a href="#__codelineno-0-208">208</a></span>
-<span class="normal"><a href="#__codelineno-0-209">209</a></span>
-<span class="normal"><a href="#__codelineno-0-210">210</a></span>
-<span class="normal"><a href="#__codelineno-0-211">211</a></span>
-<span class="normal"><a href="#__codelineno-0-212">212</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-212">212</a></span>
 <span class="normal"><a href="#__codelineno-0-213">213</a></span>
 <span class="normal"><a href="#__codelineno-0-214">214</a></span>
 <span class="normal"><a href="#__codelineno-0-215">215</a></span>
@@ -2841,41 +2894,47 @@ integral is closed-form. <code>g = 0</code> gives the area.</p>
 <span class="normal"><a href="#__codelineno-0-237">237</a></span>
 <span class="normal"><a href="#__codelineno-0-238">238</a></span>
 <span class="normal"><a href="#__codelineno-0-239">239</a></span>
-<span class="normal"><a href="#__codelineno-0-240">240</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-206" name="__codelineno-0-206"></a><span class="k">def</span><span class="w"> </span><span class="nf">polygon_fourier</span><span class="p">(</span><span class="n">vertices</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">gx</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">gy</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
-<a id="__codelineno-0-207" name="__codelineno-0-207"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;``∫_P exp(−i(gx·x + gy·y)) dA`` over a polygon, exactly.</span>
-<a id="__codelineno-0-208" name="__codelineno-0-208"></a>
-<a id="__codelineno-0-209" name="__codelineno-0-209"></a><span class="sd">    By the divergence theorem, ``(i/|g|²) Σ_edges (g·N_j) ∫_edge exp(−i g·r) dl``</span>
-<a id="__codelineno-0-210" name="__codelineno-0-210"></a><span class="sd">    with ``N_j`` the edge&#39;s outward normal scaled by its length; each edge</span>
-<a id="__codelineno-0-211" name="__codelineno-0-211"></a><span class="sd">    integral is closed-form. ``g = 0`` gives the area.</span>
-<a id="__codelineno-0-212" name="__codelineno-0-212"></a>
-<a id="__codelineno-0-213" name="__codelineno-0-213"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-214" name="__codelineno-0-214"></a><span class="sd">        vertices: ``[..., V, 2]`` (either winding).</span>
-<a id="__codelineno-0-215" name="__codelineno-0-215"></a><span class="sd">        gx, gy: Wavevector components ``[K]``.</span>
-<a id="__codelineno-0-216" name="__codelineno-0-216"></a>
-<a id="__codelineno-0-217" name="__codelineno-0-217"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-218" name="__codelineno-0-218"></a><span class="sd">        ``[..., K]``.</span>
-<a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-220" name="__codelineno-0-220"></a>    <span class="n">v</span> <span class="o">=</span> <span class="n">vertices</span>
-<a id="__codelineno-0-221" name="__codelineno-0-221"></a>    <span class="n">w</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-222" name="__codelineno-0-222"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">w</span> <span class="o">-</span> <span class="n">v</span>  <span class="c1"># [..., V, 2]</span>
-<a id="__codelineno-0-223" name="__codelineno-0-223"></a>    <span class="n">signed_area</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">w</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-224" name="__codelineno-0-224"></a>    <span class="n">winding</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>  <span class="c1"># +1 counter-clockwise</span>
-<a id="__codelineno-0-225" name="__codelineno-0-225"></a>
-<a id="__codelineno-0-226" name="__codelineno-0-226"></a>    <span class="n">phase</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gx</span> <span class="o">+</span> <span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gy</span>  <span class="c1"># [..., V, K]</span>
-<a id="__codelineno-0-227" name="__codelineno-0-227"></a>    <span class="n">along</span> <span class="o">=</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gx</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gy</span>
-<a id="__codelineno-0-228" name="__codelineno-0-228"></a>    <span class="n">small</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">along</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span>
-<a id="__codelineno-0-229" name="__codelineno-0-229"></a>    <span class="n">safe</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">small</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">along</span><span class="p">)</span>
-<a id="__codelineno-0-230" name="__codelineno-0-230"></a>    <span class="n">segment</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-<a id="__codelineno-0-231" name="__codelineno-0-231"></a>        <span class="n">small</span><span class="p">,</span>
-<a id="__codelineno-0-232" name="__codelineno-0-232"></a>        <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.5</span><span class="n">j</span> <span class="o">*</span> <span class="n">along</span> <span class="o">-</span> <span class="n">along</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mf">6.0</span><span class="p">,</span>
-<a id="__codelineno-0-233" name="__codelineno-0-233"></a>        <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">along</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">safe</span><span class="p">),</span>
-<a id="__codelineno-0-234" name="__codelineno-0-234"></a>    <span class="p">)</span>
-<a id="__codelineno-0-235" name="__codelineno-0-235"></a>    <span class="n">normal</span> <span class="o">=</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gx</span> <span class="o">-</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gy</span>  <span class="c1"># g · (e_y, −e_x)</span>
-<a id="__codelineno-0-236" name="__codelineno-0-236"></a>    <span class="n">total</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">normal</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase</span><span class="p">)</span> <span class="o">*</span> <span class="n">segment</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">2</span><span class="p">)</span>
-<a id="__codelineno-0-237" name="__codelineno-0-237"></a>    <span class="n">g_sq</span> <span class="o">=</span> <span class="n">gx</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">gy</span><span class="o">**</span><span class="mi">2</span>
-<a id="__codelineno-0-238" name="__codelineno-0-238"></a>    <span class="n">zero</span> <span class="o">=</span> <span class="n">g_sq</span> <span class="o">==</span> <span class="mi">0</span>
-<a id="__codelineno-0-239" name="__codelineno-0-239"></a>    <span class="n">transform</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">total</span> <span class="o">/</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">zero</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">g_sq</span><span class="p">)</span>
-<a id="__codelineno-0-240" name="__codelineno-0-240"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">zero</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="n">winding</span> <span class="o">*</span> <span class="n">transform</span><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-240">240</a></span>
+<span class="normal"><a href="#__codelineno-0-241">241</a></span>
+<span class="normal"><a href="#__codelineno-0-242">242</a></span>
+<span class="normal"><a href="#__codelineno-0-243">243</a></span>
+<span class="normal"><a href="#__codelineno-0-244">244</a></span>
+<span class="normal"><a href="#__codelineno-0-245">245</a></span>
+<span class="normal"><a href="#__codelineno-0-246">246</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-212" name="__codelineno-0-212"></a><span class="k">def</span><span class="w"> </span><span class="nf">polygon_fourier</span><span class="p">(</span><span class="n">vertices</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">gx</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span> <span class="n">gy</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">:</span>
+<a id="__codelineno-0-213" name="__codelineno-0-213"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;``∫_P exp(−i(gx·x + gy·y)) dA`` over a polygon, exactly.</span>
+<a id="__codelineno-0-214" name="__codelineno-0-214"></a>
+<a id="__codelineno-0-215" name="__codelineno-0-215"></a><span class="sd">    By the divergence theorem, ``(i/|g|²) Σ_edges (g·N_j) ∫_edge exp(−i g·r) dl``</span>
+<a id="__codelineno-0-216" name="__codelineno-0-216"></a><span class="sd">    with ``N_j`` the edge&#39;s outward normal scaled by its length; each edge</span>
+<a id="__codelineno-0-217" name="__codelineno-0-217"></a><span class="sd">    integral is closed-form. ``g = 0`` gives the area.</span>
+<a id="__codelineno-0-218" name="__codelineno-0-218"></a>
+<a id="__codelineno-0-219" name="__codelineno-0-219"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-220" name="__codelineno-0-220"></a><span class="sd">        vertices: ``[..., V, 2]`` (either winding).</span>
+<a id="__codelineno-0-221" name="__codelineno-0-221"></a><span class="sd">        gx, gy: Wavevector components ``[K]``.</span>
+<a id="__codelineno-0-222" name="__codelineno-0-222"></a>
+<a id="__codelineno-0-223" name="__codelineno-0-223"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-224" name="__codelineno-0-224"></a><span class="sd">        ``[..., K]``.</span>
+<a id="__codelineno-0-225" name="__codelineno-0-225"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-226" name="__codelineno-0-226"></a>    <span class="n">v</span> <span class="o">=</span> <span class="n">vertices</span>
+<a id="__codelineno-0-227" name="__codelineno-0-227"></a>    <span class="n">w</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-228" name="__codelineno-0-228"></a>    <span class="n">e</span> <span class="o">=</span> <span class="n">w</span> <span class="o">-</span> <span class="n">v</span>  <span class="c1"># [..., V, 2]</span>
+<a id="__codelineno-0-229" name="__codelineno-0-229"></a>    <span class="n">signed_area</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">w</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">w</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-230" name="__codelineno-0-230"></a>    <span class="n">winding</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>  <span class="c1"># +1 counter-clockwise</span>
+<a id="__codelineno-0-231" name="__codelineno-0-231"></a>
+<a id="__codelineno-0-232" name="__codelineno-0-232"></a>    <span class="n">phase</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gx</span> <span class="o">+</span> <span class="n">v</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gy</span>  <span class="c1"># [..., V, K]</span>
+<a id="__codelineno-0-233" name="__codelineno-0-233"></a>    <span class="n">along</span> <span class="o">=</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gx</span> <span class="o">+</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gy</span>
+<a id="__codelineno-0-234" name="__codelineno-0-234"></a>    <span class="n">small</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">along</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span>
+<a id="__codelineno-0-235" name="__codelineno-0-235"></a>    <span class="n">safe</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">small</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">along</span><span class="p">)</span>
+<a id="__codelineno-0-236" name="__codelineno-0-236"></a>    <span class="n">segment</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+<a id="__codelineno-0-237" name="__codelineno-0-237"></a>        <span class="n">small</span><span class="p">,</span>
+<a id="__codelineno-0-238" name="__codelineno-0-238"></a>        <span class="mf">1.0</span> <span class="o">-</span> <span class="mf">0.5</span><span class="n">j</span> <span class="o">*</span> <span class="n">along</span> <span class="o">-</span> <span class="n">along</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mf">6.0</span><span class="p">,</span>
+<a id="__codelineno-0-239" name="__codelineno-0-239"></a>        <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">along</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">safe</span><span class="p">),</span>
+<a id="__codelineno-0-240" name="__codelineno-0-240"></a>    <span class="p">)</span>
+<a id="__codelineno-0-241" name="__codelineno-0-241"></a>    <span class="n">normal</span> <span class="o">=</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gx</span> <span class="o">-</span> <span class="n">e</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">gy</span>  <span class="c1"># g · (e_y, −e_x)</span>
+<a id="__codelineno-0-242" name="__codelineno-0-242"></a>    <span class="n">total</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">normal</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">phase</span><span class="p">)</span> <span class="o">*</span> <span class="n">segment</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-243" name="__codelineno-0-243"></a>    <span class="n">g_sq</span> <span class="o">=</span> <span class="n">gx</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">gy</span><span class="o">**</span><span class="mi">2</span>
+<a id="__codelineno-0-244" name="__codelineno-0-244"></a>    <span class="n">zero</span> <span class="o">=</span> <span class="n">g_sq</span> <span class="o">==</span> <span class="mi">0</span>
+<a id="__codelineno-0-245" name="__codelineno-0-245"></a>    <span class="n">transform</span> <span class="o">=</span> <span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">total</span> <span class="o">/</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">zero</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">g_sq</span><span class="p">)</span>
+<a id="__codelineno-0-246" name="__codelineno-0-246"></a>    <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">zero</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">signed_area</span><span class="p">)[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="n">winding</span> <span class="o">*</span> <span class="n">transform</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2936,101 +2995,101 @@ A crystal <code>eps_bottom</code> (3×3) makes the bottom ports its power-normal
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>hyperbolic_optics/rcwa2d.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-684">684</a></span>
-<span class="normal"><a href="#__codelineno-0-685">685</a></span>
-<span class="normal"><a href="#__codelineno-0-686">686</a></span>
-<span class="normal"><a href="#__codelineno-0-687">687</a></span>
-<span class="normal"><a href="#__codelineno-0-688">688</a></span>
-<span class="normal"><a href="#__codelineno-0-689">689</a></span>
-<span class="normal"><a href="#__codelineno-0-690">690</a></span>
-<span class="normal"><a href="#__codelineno-0-691">691</a></span>
-<span class="normal"><a href="#__codelineno-0-692">692</a></span>
-<span class="normal"><a href="#__codelineno-0-693">693</a></span>
-<span class="normal"><a href="#__codelineno-0-694">694</a></span>
-<span class="normal"><a href="#__codelineno-0-695">695</a></span>
-<span class="normal"><a href="#__codelineno-0-696">696</a></span>
-<span class="normal"><a href="#__codelineno-0-697">697</a></span>
-<span class="normal"><a href="#__codelineno-0-698">698</a></span>
-<span class="normal"><a href="#__codelineno-0-699">699</a></span>
-<span class="normal"><a href="#__codelineno-0-700">700</a></span>
-<span class="normal"><a href="#__codelineno-0-701">701</a></span>
-<span class="normal"><a href="#__codelineno-0-702">702</a></span>
-<span class="normal"><a href="#__codelineno-0-703">703</a></span>
-<span class="normal"><a href="#__codelineno-0-704">704</a></span>
-<span class="normal"><a href="#__codelineno-0-705">705</a></span>
-<span class="normal"><a href="#__codelineno-0-706">706</a></span>
-<span class="normal"><a href="#__codelineno-0-707">707</a></span>
-<span class="normal"><a href="#__codelineno-0-708">708</a></span>
-<span class="normal"><a href="#__codelineno-0-709">709</a></span>
-<span class="normal"><a href="#__codelineno-0-710">710</a></span>
-<span class="normal"><a href="#__codelineno-0-711">711</a></span>
-<span class="normal"><a href="#__codelineno-0-712">712</a></span>
-<span class="normal"><a href="#__codelineno-0-713">713</a></span>
-<span class="normal"><a href="#__codelineno-0-714">714</a></span>
-<span class="normal"><a href="#__codelineno-0-715">715</a></span>
-<span class="normal"><a href="#__codelineno-0-716">716</a></span>
-<span class="normal"><a href="#__codelineno-0-717">717</a></span>
-<span class="normal"><a href="#__codelineno-0-718">718</a></span>
-<span class="normal"><a href="#__codelineno-0-719">719</a></span>
-<span class="normal"><a href="#__codelineno-0-720">720</a></span>
-<span class="normal"><a href="#__codelineno-0-721">721</a></span>
-<span class="normal"><a href="#__codelineno-0-722">722</a></span>
-<span class="normal"><a href="#__codelineno-0-723">723</a></span>
-<span class="normal"><a href="#__codelineno-0-724">724</a></span>
-<span class="normal"><a href="#__codelineno-0-725">725</a></span>
-<span class="normal"><a href="#__codelineno-0-726">726</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-726">726</a></span>
 <span class="normal"><a href="#__codelineno-0-727">727</a></span>
 <span class="normal"><a href="#__codelineno-0-728">728</a></span>
 <span class="normal"><a href="#__codelineno-0-729">729</a></span>
 <span class="normal"><a href="#__codelineno-0-730">730</a></span>
-<span class="normal"><a href="#__codelineno-0-731">731</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-684" name="__codelineno-0-684"></a><span class="k">def</span><span class="w"> </span><span class="nf">crossed_grating_smatrix</span><span class="p">(</span>
-<a id="__codelineno-0-685" name="__codelineno-0-685"></a>    <span class="n">layers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternedLayer</span><span class="p">],</span>
-<a id="__codelineno-0-686" name="__codelineno-0-686"></a>    <span class="n">period_um</span><span class="p">,</span>
-<a id="__codelineno-0-687" name="__codelineno-0-687"></a>    <span class="n">wavelength_um</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-688" name="__codelineno-0-688"></a>    <span class="n">incidence_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-689" name="__codelineno-0-689"></a>    <span class="n">eps_top</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-690" name="__codelineno-0-690"></a>    <span class="n">eps_bottom</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-691" name="__codelineno-0-691"></a>    <span class="n">max_order</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
-<a id="__codelineno-0-692" name="__codelineno-0-692"></a>    <span class="n">azimuth_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-<a id="__codelineno-0-693" name="__codelineno-0-693"></a>    <span class="n">factorization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;normal&quot;</span><span class="p">,</span>
-<a id="__codelineno-0-694" name="__codelineno-0-694"></a>    <span class="n">doublings</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-695" name="__codelineno-0-695"></a>    <span class="n">grid</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-696" name="__codelineno-0-696"></a>    <span class="n">truncation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;parallelogram&quot;</span><span class="p">,</span>
-<a id="__codelineno-0-697" name="__codelineno-0-697"></a>    <span class="o">*</span><span class="p">,</span>
-<a id="__codelineno-0-698" name="__codelineno-0-698"></a>    <span class="n">kx</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-699" name="__codelineno-0-699"></a><span class="p">):</span>
-<a id="__codelineno-0-700" name="__codelineno-0-700"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The zeroth-order, four-port scattering matrix of a 2D-periodic stack.</span>
-<a id="__codelineno-0-701" name="__codelineno-0-701"></a>
-<a id="__codelineno-0-702" name="__codelineno-0-702"></a><span class="sd">    A metasurface as a circuit element: light from either side, in either</span>
-<a id="__codelineno-0-703" name="__codelineno-0-703"></a><span class="sd">    polarization, into the zeroth order on either side, power-normalised over</span>
-<a id="__codelineno-0-704" name="__codelineno-0-704"></a><span class="sd">    :data:`hyperbolic_optics.bcm.PORTS` as :func:`hyperbolic_optics.bcm.stack_smatrix`</span>
-<a id="__codelineno-0-705" name="__codelineno-0-705"></a><span class="sd">    is. The higher orders are solved for but are not ports. Unitarity requires</span>
-<a id="__codelineno-0-706" name="__codelineno-0-706"></a><span class="sd">    lossless media, propagating zeroth orders and evanescent higher orders.</span>
-<a id="__codelineno-0-707" name="__codelineno-0-707"></a><span class="sd">    Arguments as in :func:`solve_crossed_grating`, with ``incidence_rad`` in the</span>
-<a id="__codelineno-0-708" name="__codelineno-0-708"></a><span class="sd">    top medium. Alternatively, ``kx`` supplies the conserved in-plane wavevector</span>
-<a id="__codelineno-0-709" name="__codelineno-0-709"></a><span class="sd">    over k₀ and overrides ``incidence_rad``, including evanescent top ports.</span>
-<a id="__codelineno-0-710" name="__codelineno-0-710"></a><span class="sd">    Evanescent ports retain BCM&#39;s complex √kz normalization; |s|² is not power there.</span>
-<a id="__codelineno-0-711" name="__codelineno-0-711"></a><span class="sd">    A crystal ``eps_bottom`` (3×3) makes the bottom ports its power-normalised modes.</span>
-<a id="__codelineno-0-712" name="__codelineno-0-712"></a>
-<a id="__codelineno-0-713" name="__codelineno-0-713"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-714" name="__codelineno-0-714"></a><span class="sd">        :class:`hyperbolic_optics.bcm.PlanarSMatrix`.</span>
-<a id="__codelineno-0-715" name="__codelineno-0-715"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-716" name="__codelineno-0-716"></a>    <span class="n">_check_x64</span><span class="p">()</span>
-<a id="__codelineno-0-717" name="__codelineno-0-717"></a>    <span class="n">orders</span><span class="p">,</span> <span class="n">zeroth</span><span class="p">,</span> <span class="n">scattering</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">flux_out</span> <span class="o">=</span> <span class="n">_scattering</span><span class="p">(</span>
-<a id="__codelineno-0-718" name="__codelineno-0-718"></a>        <span class="n">layers</span><span class="p">,</span> <span class="n">period_um</span><span class="p">,</span> <span class="n">wavelength_um</span><span class="p">,</span> <span class="n">incidence_rad</span><span class="p">,</span> <span class="n">eps_top</span><span class="p">,</span> <span class="n">eps_bottom</span><span class="p">,</span> <span class="n">max_order</span><span class="p">,</span>
-<a id="__codelineno-0-719" name="__codelineno-0-719"></a>        <span class="n">azimuth_rad</span><span class="p">,</span> <span class="n">factorization</span><span class="p">,</span> <span class="n">doublings</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">truncation</span><span class="p">,</span> <span class="n">kx</span><span class="p">,</span>
-<a id="__codelineno-0-720" name="__codelineno-0-720"></a>    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-0-721" name="__codelineno-0-721"></a>    <span class="n">size</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-722" name="__codelineno-0-722"></a>    <span class="n">index</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">zeroth</span><span class="p">,</span> <span class="n">size</span> <span class="o">+</span> <span class="n">zeroth</span><span class="p">])</span>  <span class="c1"># p and s of the zeroth order</span>
-<a id="__codelineno-0-723" name="__codelineno-0-723"></a>
-<a id="__codelineno-0-724" name="__codelineno-0-724"></a>    <span class="n">blocks</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">block</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="p">:][</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="n">index</span><span class="p">]</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">scattering</span><span class="p">)</span>
-<a id="__codelineno-0-725" name="__codelineno-0-725"></a>    <span class="n">k_par</span> <span class="o">=</span> <span class="p">(</span>
-<a id="__codelineno-0-726" name="__codelineno-0-726"></a>        <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">eps_top</span><span class="p">))</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">incidence_rad</span><span class="p">))</span>
-<a id="__codelineno-0-727" name="__codelineno-0-727"></a>        <span class="k">if</span> <span class="n">kx</span> <span class="ow">is</span> <span class="kc">None</span>
-<a id="__codelineno-0-728" name="__codelineno-0-728"></a>        <span class="k">else</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">kx</span><span class="p">)</span>
-<a id="__codelineno-0-729" name="__codelineno-0-729"></a>    <span class="p">)</span>
-<a id="__codelineno-0-730" name="__codelineno-0-730"></a>    <span class="n">bottom</span> <span class="o">=</span> <span class="n">flux_out</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">_is_tensor</span><span class="p">(</span><span class="n">eps_bottom</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-<a id="__codelineno-0-731" name="__codelineno-0-731"></a>    <span class="k">return</span> <span class="n">_normalize_smatrix</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">k_par</span><span class="p">,</span> <span class="n">eps_top</span><span class="p">,</span> <span class="n">eps_bottom</span><span class="p">,</span> <span class="n">bottom</span><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-731">731</a></span>
+<span class="normal"><a href="#__codelineno-0-732">732</a></span>
+<span class="normal"><a href="#__codelineno-0-733">733</a></span>
+<span class="normal"><a href="#__codelineno-0-734">734</a></span>
+<span class="normal"><a href="#__codelineno-0-735">735</a></span>
+<span class="normal"><a href="#__codelineno-0-736">736</a></span>
+<span class="normal"><a href="#__codelineno-0-737">737</a></span>
+<span class="normal"><a href="#__codelineno-0-738">738</a></span>
+<span class="normal"><a href="#__codelineno-0-739">739</a></span>
+<span class="normal"><a href="#__codelineno-0-740">740</a></span>
+<span class="normal"><a href="#__codelineno-0-741">741</a></span>
+<span class="normal"><a href="#__codelineno-0-742">742</a></span>
+<span class="normal"><a href="#__codelineno-0-743">743</a></span>
+<span class="normal"><a href="#__codelineno-0-744">744</a></span>
+<span class="normal"><a href="#__codelineno-0-745">745</a></span>
+<span class="normal"><a href="#__codelineno-0-746">746</a></span>
+<span class="normal"><a href="#__codelineno-0-747">747</a></span>
+<span class="normal"><a href="#__codelineno-0-748">748</a></span>
+<span class="normal"><a href="#__codelineno-0-749">749</a></span>
+<span class="normal"><a href="#__codelineno-0-750">750</a></span>
+<span class="normal"><a href="#__codelineno-0-751">751</a></span>
+<span class="normal"><a href="#__codelineno-0-752">752</a></span>
+<span class="normal"><a href="#__codelineno-0-753">753</a></span>
+<span class="normal"><a href="#__codelineno-0-754">754</a></span>
+<span class="normal"><a href="#__codelineno-0-755">755</a></span>
+<span class="normal"><a href="#__codelineno-0-756">756</a></span>
+<span class="normal"><a href="#__codelineno-0-757">757</a></span>
+<span class="normal"><a href="#__codelineno-0-758">758</a></span>
+<span class="normal"><a href="#__codelineno-0-759">759</a></span>
+<span class="normal"><a href="#__codelineno-0-760">760</a></span>
+<span class="normal"><a href="#__codelineno-0-761">761</a></span>
+<span class="normal"><a href="#__codelineno-0-762">762</a></span>
+<span class="normal"><a href="#__codelineno-0-763">763</a></span>
+<span class="normal"><a href="#__codelineno-0-764">764</a></span>
+<span class="normal"><a href="#__codelineno-0-765">765</a></span>
+<span class="normal"><a href="#__codelineno-0-766">766</a></span>
+<span class="normal"><a href="#__codelineno-0-767">767</a></span>
+<span class="normal"><a href="#__codelineno-0-768">768</a></span>
+<span class="normal"><a href="#__codelineno-0-769">769</a></span>
+<span class="normal"><a href="#__codelineno-0-770">770</a></span>
+<span class="normal"><a href="#__codelineno-0-771">771</a></span>
+<span class="normal"><a href="#__codelineno-0-772">772</a></span>
+<span class="normal"><a href="#__codelineno-0-773">773</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-726" name="__codelineno-0-726"></a><span class="k">def</span><span class="w"> </span><span class="nf">crossed_grating_smatrix</span><span class="p">(</span>
+<a id="__codelineno-0-727" name="__codelineno-0-727"></a>    <span class="n">layers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternedLayer</span><span class="p">],</span>
+<a id="__codelineno-0-728" name="__codelineno-0-728"></a>    <span class="n">period_um</span><span class="p">,</span>
+<a id="__codelineno-0-729" name="__codelineno-0-729"></a>    <span class="n">wavelength_um</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-730" name="__codelineno-0-730"></a>    <span class="n">incidence_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-731" name="__codelineno-0-731"></a>    <span class="n">eps_top</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-732" name="__codelineno-0-732"></a>    <span class="n">eps_bottom</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-733" name="__codelineno-0-733"></a>    <span class="n">max_order</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+<a id="__codelineno-0-734" name="__codelineno-0-734"></a>    <span class="n">azimuth_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-0-735" name="__codelineno-0-735"></a>    <span class="n">factorization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-736" name="__codelineno-0-736"></a>    <span class="n">doublings</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-737" name="__codelineno-0-737"></a>    <span class="n">grid</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-738" name="__codelineno-0-738"></a>    <span class="n">truncation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;parallelogram&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-739" name="__codelineno-0-739"></a>    <span class="o">*</span><span class="p">,</span>
+<a id="__codelineno-0-740" name="__codelineno-0-740"></a>    <span class="n">kx</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-741" name="__codelineno-0-741"></a><span class="p">):</span>
+<a id="__codelineno-0-742" name="__codelineno-0-742"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The zeroth-order, four-port scattering matrix of a 2D-periodic stack.</span>
+<a id="__codelineno-0-743" name="__codelineno-0-743"></a>
+<a id="__codelineno-0-744" name="__codelineno-0-744"></a><span class="sd">    A metasurface as a circuit element: light from either side, in either</span>
+<a id="__codelineno-0-745" name="__codelineno-0-745"></a><span class="sd">    polarization, into the zeroth order on either side, power-normalised over</span>
+<a id="__codelineno-0-746" name="__codelineno-0-746"></a><span class="sd">    :data:`hyperbolic_optics.bcm.PORTS` as :func:`hyperbolic_optics.bcm.stack_smatrix`</span>
+<a id="__codelineno-0-747" name="__codelineno-0-747"></a><span class="sd">    is. The higher orders are solved for but are not ports. Unitarity requires</span>
+<a id="__codelineno-0-748" name="__codelineno-0-748"></a><span class="sd">    lossless media, propagating zeroth orders and evanescent higher orders.</span>
+<a id="__codelineno-0-749" name="__codelineno-0-749"></a><span class="sd">    Arguments as in :func:`solve_crossed_grating`, with ``incidence_rad`` in the</span>
+<a id="__codelineno-0-750" name="__codelineno-0-750"></a><span class="sd">    top medium. Alternatively, ``kx`` supplies the conserved in-plane wavevector</span>
+<a id="__codelineno-0-751" name="__codelineno-0-751"></a><span class="sd">    over k₀ and overrides ``incidence_rad``, including evanescent top ports.</span>
+<a id="__codelineno-0-752" name="__codelineno-0-752"></a><span class="sd">    Evanescent ports retain BCM&#39;s complex √kz normalization; |s|² is not power there.</span>
+<a id="__codelineno-0-753" name="__codelineno-0-753"></a><span class="sd">    A crystal ``eps_bottom`` (3×3) makes the bottom ports its power-normalised modes.</span>
+<a id="__codelineno-0-754" name="__codelineno-0-754"></a>
+<a id="__codelineno-0-755" name="__codelineno-0-755"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-756" name="__codelineno-0-756"></a><span class="sd">        :class:`hyperbolic_optics.bcm.PlanarSMatrix`.</span>
+<a id="__codelineno-0-757" name="__codelineno-0-757"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-758" name="__codelineno-0-758"></a>    <span class="n">_check_x64</span><span class="p">()</span>
+<a id="__codelineno-0-759" name="__codelineno-0-759"></a>    <span class="n">orders</span><span class="p">,</span> <span class="n">zeroth</span><span class="p">,</span> <span class="n">scattering</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">flux_out</span> <span class="o">=</span> <span class="n">_scattering</span><span class="p">(</span>
+<a id="__codelineno-0-760" name="__codelineno-0-760"></a>        <span class="n">layers</span><span class="p">,</span> <span class="n">period_um</span><span class="p">,</span> <span class="n">wavelength_um</span><span class="p">,</span> <span class="n">incidence_rad</span><span class="p">,</span> <span class="n">eps_top</span><span class="p">,</span> <span class="n">eps_bottom</span><span class="p">,</span> <span class="n">max_order</span><span class="p">,</span>
+<a id="__codelineno-0-761" name="__codelineno-0-761"></a>        <span class="n">azimuth_rad</span><span class="p">,</span> <span class="n">factorization</span><span class="p">,</span> <span class="n">doublings</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">truncation</span><span class="p">,</span> <span class="n">kx</span><span class="p">,</span>
+<a id="__codelineno-0-762" name="__codelineno-0-762"></a>    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-0-763" name="__codelineno-0-763"></a>    <span class="n">size</span> <span class="o">=</span> <span class="n">orders</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-764" name="__codelineno-0-764"></a>    <span class="n">index</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">zeroth</span><span class="p">,</span> <span class="n">size</span> <span class="o">+</span> <span class="n">zeroth</span><span class="p">])</span>  <span class="c1"># p and s of the zeroth order</span>
+<a id="__codelineno-0-765" name="__codelineno-0-765"></a>
+<a id="__codelineno-0-766" name="__codelineno-0-766"></a>    <span class="n">blocks</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">block</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="p">:][</span><span class="o">...</span><span class="p">,</span> <span class="p">:,</span> <span class="n">index</span><span class="p">]</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">scattering</span><span class="p">)</span>
+<a id="__codelineno-0-767" name="__codelineno-0-767"></a>    <span class="n">k_par</span> <span class="o">=</span> <span class="p">(</span>
+<a id="__codelineno-0-768" name="__codelineno-0-768"></a>        <span class="n">jnp</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">eps_top</span><span class="p">))</span> <span class="o">*</span> <span class="n">jnp</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">incidence_rad</span><span class="p">))</span>
+<a id="__codelineno-0-769" name="__codelineno-0-769"></a>        <span class="k">if</span> <span class="n">kx</span> <span class="ow">is</span> <span class="kc">None</span>
+<a id="__codelineno-0-770" name="__codelineno-0-770"></a>        <span class="k">else</span> <span class="n">jnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">kx</span><span class="p">)</span>
+<a id="__codelineno-0-771" name="__codelineno-0-771"></a>    <span class="p">)</span>
+<a id="__codelineno-0-772" name="__codelineno-0-772"></a>    <span class="n">bottom</span> <span class="o">=</span> <span class="n">flux_out</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">index</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">_is_tensor</span><span class="p">(</span><span class="n">eps_bottom</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+<a id="__codelineno-0-773" name="__codelineno-0-773"></a>    <span class="k">return</span> <span class="n">_normalize_smatrix</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">k_par</span><span class="p">,</span> <span class="n">eps_top</span><span class="p">,</span> <span class="n">eps_bottom</span><span class="p">,</span> <span class="n">bottom</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -3206,103 +3265,103 @@ primitive vectors chosen to describe it.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>hyperbolic_optics/rcwa2d.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-734">734</a></span>
-<span class="normal"><a href="#__codelineno-0-735">735</a></span>
-<span class="normal"><a href="#__codelineno-0-736">736</a></span>
-<span class="normal"><a href="#__codelineno-0-737">737</a></span>
-<span class="normal"><a href="#__codelineno-0-738">738</a></span>
-<span class="normal"><a href="#__codelineno-0-739">739</a></span>
-<span class="normal"><a href="#__codelineno-0-740">740</a></span>
-<span class="normal"><a href="#__codelineno-0-741">741</a></span>
-<span class="normal"><a href="#__codelineno-0-742">742</a></span>
-<span class="normal"><a href="#__codelineno-0-743">743</a></span>
-<span class="normal"><a href="#__codelineno-0-744">744</a></span>
-<span class="normal"><a href="#__codelineno-0-745">745</a></span>
-<span class="normal"><a href="#__codelineno-0-746">746</a></span>
-<span class="normal"><a href="#__codelineno-0-747">747</a></span>
-<span class="normal"><a href="#__codelineno-0-748">748</a></span>
-<span class="normal"><a href="#__codelineno-0-749">749</a></span>
-<span class="normal"><a href="#__codelineno-0-750">750</a></span>
-<span class="normal"><a href="#__codelineno-0-751">751</a></span>
-<span class="normal"><a href="#__codelineno-0-752">752</a></span>
-<span class="normal"><a href="#__codelineno-0-753">753</a></span>
-<span class="normal"><a href="#__codelineno-0-754">754</a></span>
-<span class="normal"><a href="#__codelineno-0-755">755</a></span>
-<span class="normal"><a href="#__codelineno-0-756">756</a></span>
-<span class="normal"><a href="#__codelineno-0-757">757</a></span>
-<span class="normal"><a href="#__codelineno-0-758">758</a></span>
-<span class="normal"><a href="#__codelineno-0-759">759</a></span>
-<span class="normal"><a href="#__codelineno-0-760">760</a></span>
-<span class="normal"><a href="#__codelineno-0-761">761</a></span>
-<span class="normal"><a href="#__codelineno-0-762">762</a></span>
-<span class="normal"><a href="#__codelineno-0-763">763</a></span>
-<span class="normal"><a href="#__codelineno-0-764">764</a></span>
-<span class="normal"><a href="#__codelineno-0-765">765</a></span>
-<span class="normal"><a href="#__codelineno-0-766">766</a></span>
-<span class="normal"><a href="#__codelineno-0-767">767</a></span>
-<span class="normal"><a href="#__codelineno-0-768">768</a></span>
-<span class="normal"><a href="#__codelineno-0-769">769</a></span>
-<span class="normal"><a href="#__codelineno-0-770">770</a></span>
-<span class="normal"><a href="#__codelineno-0-771">771</a></span>
-<span class="normal"><a href="#__codelineno-0-772">772</a></span>
-<span class="normal"><a href="#__codelineno-0-773">773</a></span>
-<span class="normal"><a href="#__codelineno-0-774">774</a></span>
-<span class="normal"><a href="#__codelineno-0-775">775</a></span>
-<span class="normal"><a href="#__codelineno-0-776">776</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-776">776</a></span>
 <span class="normal"><a href="#__codelineno-0-777">777</a></span>
 <span class="normal"><a href="#__codelineno-0-778">778</a></span>
 <span class="normal"><a href="#__codelineno-0-779">779</a></span>
 <span class="normal"><a href="#__codelineno-0-780">780</a></span>
 <span class="normal"><a href="#__codelineno-0-781">781</a></span>
-<span class="normal"><a href="#__codelineno-0-782">782</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-734" name="__codelineno-0-734"></a><span class="k">def</span><span class="w"> </span><span class="nf">solve_crossed_grating</span><span class="p">(</span>
-<a id="__codelineno-0-735" name="__codelineno-0-735"></a>    <span class="n">layers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternedLayer</span><span class="p">],</span>
-<a id="__codelineno-0-736" name="__codelineno-0-736"></a>    <span class="n">period_um</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-<a id="__codelineno-0-737" name="__codelineno-0-737"></a>    <span class="n">wavelength_um</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-738" name="__codelineno-0-738"></a>    <span class="n">incidence_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-739" name="__codelineno-0-739"></a>    <span class="n">eps_incident</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-740" name="__codelineno-0-740"></a>    <span class="n">eps_exit</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
-<a id="__codelineno-0-741" name="__codelineno-0-741"></a>    <span class="n">max_order</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
-<a id="__codelineno-0-742" name="__codelineno-0-742"></a>    <span class="n">azimuth_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
-<a id="__codelineno-0-743" name="__codelineno-0-743"></a>    <span class="n">factorization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;normal&quot;</span><span class="p">,</span>
-<a id="__codelineno-0-744" name="__codelineno-0-744"></a>    <span class="n">doublings</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-745" name="__codelineno-0-745"></a>    <span class="n">grid</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<a id="__codelineno-0-746" name="__codelineno-0-746"></a>    <span class="n">truncation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;parallelogram&quot;</span><span class="p">,</span>
-<a id="__codelineno-0-747" name="__codelineno-0-747"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CrossedGratingResult</span><span class="p">:</span>
-<a id="__codelineno-0-748" name="__codelineno-0-748"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Diffraction of a plane wave by a stack of 2D-periodic anisotropic layers.</span>
-<a id="__codelineno-0-749" name="__codelineno-0-749"></a>
-<a id="__codelineno-0-750" name="__codelineno-0-750"></a><span class="sd">    Args:</span>
-<a id="__codelineno-0-751" name="__codelineno-0-751"></a><span class="sd">        layers: :class:`PatternedLayer` s from the incident side down.</span>
-<a id="__codelineno-0-752" name="__codelineno-0-752"></a><span class="sd">        period_um: A :class:`Lattice`, or ``(Λx, Λy)`` in µm for a rectangular one.</span>
-<a id="__codelineno-0-753" name="__codelineno-0-753"></a><span class="sd">        wavelength_um: Vacuum wavelength in µm.</span>
-<a id="__codelineno-0-754" name="__codelineno-0-754"></a><span class="sd">        incidence_rad: Polar angle of incidence in the incident medium.</span>
-<a id="__codelineno-0-755" name="__codelineno-0-755"></a><span class="sd">        eps_incident: Real, positive permittivity of the incident half-space.</span>
-<a id="__codelineno-0-756" name="__codelineno-0-756"></a><span class="sd">        eps_exit: The exit half-space: a real, positive permittivity, or a</span>
-<a id="__codelineno-0-757" name="__codelineno-0-757"></a><span class="sd">            3×3 tensor for a crystal substrate (anisotropic, hyperbolic or</span>
-<a id="__codelineno-0-758" name="__codelineno-0-758"></a><span class="sd">            lossy, any orientation). Its orders are then the crystal&#39;s two</span>
-<a id="__codelineno-0-759" name="__codelineno-0-759"></a><span class="sd">            transmitted modes, each power-normalised, in place of p and s.</span>
-<a id="__codelineno-0-760" name="__codelineno-0-760"></a><span class="sd">        max_order: ``(M₁, M₂)``: orders ``|m| ≤ M₁``, ``|n| ≤ M₂`` along ``b₁``, ``b₂`` (static).</span>
-<a id="__codelineno-0-761" name="__codelineno-0-761"></a><span class="sd">        azimuth_rad: Plane of incidence, from the x axis.</span>
-<a id="__codelineno-0-762" name="__codelineno-0-762"></a><span class="sd">        factorization: ``&quot;normal&quot;`` (default) or ``&quot;laurent&quot;`` (static).</span>
-<a id="__codelineno-0-763" name="__codelineno-0-763"></a><span class="sd">        doublings: Doublings per layer (static); by default grows with the order.</span>
-<a id="__codelineno-0-764" name="__codelineno-0-764"></a><span class="sd">        grid: Sampling ``(G₁, G₂)`` of the cell (along ``a₁``, ``a₂``) for the</span>
-<a id="__codelineno-0-765" name="__codelineno-0-765"></a><span class="sd">            normal-vector method&#39;s smooth parts.</span>
-<a id="__codelineno-0-766" name="__codelineno-0-766"></a><span class="sd">        truncation: ``&quot;parallelogram&quot;`` (default) or ``&quot;circular&quot;`` (static).</span>
-<a id="__codelineno-0-767" name="__codelineno-0-767"></a><span class="sd">            Circular keeps ``|G| ≤ max(M₁, M₂)·g_min``, with ``g_min`` the</span>
-<a id="__codelineno-0-768" name="__codelineno-0-768"></a><span class="sd">            shortest reciprocal lattice vector: it respects the lattice&#39;s</span>
-<a id="__codelineno-0-769" name="__codelineno-0-769"></a><span class="sd">            symmetry (hexagonal included), and the results do not depend on the</span>
-<a id="__codelineno-0-770" name="__codelineno-0-770"></a><span class="sd">            primitive vectors chosen to describe it.</span>
-<a id="__codelineno-0-771" name="__codelineno-0-771"></a>
-<a id="__codelineno-0-772" name="__codelineno-0-772"></a><span class="sd">    Returns:</span>
-<a id="__codelineno-0-773" name="__codelineno-0-773"></a><span class="sd">        :class:`CrossedGratingResult`: ``orders`` ``[N, 2]`` and ``r``, ``t``,</span>
-<a id="__codelineno-0-774" name="__codelineno-0-774"></a><span class="sd">        ``R``, ``T`` ``[..., N, out, in]``. Only order (0, 0) is incident.</span>
-<a id="__codelineno-0-775" name="__codelineno-0-775"></a><span class="sd">    &quot;&quot;&quot;</span>
-<a id="__codelineno-0-776" name="__codelineno-0-776"></a>    <span class="n">_check_x64</span><span class="p">()</span>
-<a id="__codelineno-0-777" name="__codelineno-0-777"></a>    <span class="n">orders</span><span class="p">,</span> <span class="n">zeroth</span><span class="p">,</span> <span class="n">scattering</span><span class="p">,</span> <span class="n">flux_in</span><span class="p">,</span> <span class="n">flux_out</span> <span class="o">=</span> <span class="n">_scattering</span><span class="p">(</span>
-<a id="__codelineno-0-778" name="__codelineno-0-778"></a>        <span class="n">layers</span><span class="p">,</span> <span class="n">period_um</span><span class="p">,</span> <span class="n">wavelength_um</span><span class="p">,</span> <span class="n">incidence_rad</span><span class="p">,</span> <span class="n">eps_incident</span><span class="p">,</span> <span class="n">eps_exit</span><span class="p">,</span> <span class="n">max_order</span><span class="p">,</span>
-<a id="__codelineno-0-779" name="__codelineno-0-779"></a>        <span class="n">azimuth_rad</span><span class="p">,</span> <span class="n">factorization</span><span class="p">,</span> <span class="n">doublings</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">truncation</span><span class="p">,</span>
-<a id="__codelineno-0-780" name="__codelineno-0-780"></a>    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
-<a id="__codelineno-0-781" name="__codelineno-0-781"></a>    <span class="n">r</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">_order_results</span><span class="p">(</span><span class="n">scattering</span><span class="p">,</span> <span class="n">flux_in</span><span class="p">,</span> <span class="n">flux_out</span><span class="p">,</span> <span class="n">zeroth</span><span class="p">,</span> <span class="n">orders</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-0-782" name="__codelineno-0-782"></a>    <span class="k">return</span> <span class="n">CrossedGratingResult</span><span class="p">(</span><span class="n">orders</span><span class="o">=</span><span class="n">orders</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">T</span><span class="p">)</span>
+<span class="normal"><a href="#__codelineno-0-782">782</a></span>
+<span class="normal"><a href="#__codelineno-0-783">783</a></span>
+<span class="normal"><a href="#__codelineno-0-784">784</a></span>
+<span class="normal"><a href="#__codelineno-0-785">785</a></span>
+<span class="normal"><a href="#__codelineno-0-786">786</a></span>
+<span class="normal"><a href="#__codelineno-0-787">787</a></span>
+<span class="normal"><a href="#__codelineno-0-788">788</a></span>
+<span class="normal"><a href="#__codelineno-0-789">789</a></span>
+<span class="normal"><a href="#__codelineno-0-790">790</a></span>
+<span class="normal"><a href="#__codelineno-0-791">791</a></span>
+<span class="normal"><a href="#__codelineno-0-792">792</a></span>
+<span class="normal"><a href="#__codelineno-0-793">793</a></span>
+<span class="normal"><a href="#__codelineno-0-794">794</a></span>
+<span class="normal"><a href="#__codelineno-0-795">795</a></span>
+<span class="normal"><a href="#__codelineno-0-796">796</a></span>
+<span class="normal"><a href="#__codelineno-0-797">797</a></span>
+<span class="normal"><a href="#__codelineno-0-798">798</a></span>
+<span class="normal"><a href="#__codelineno-0-799">799</a></span>
+<span class="normal"><a href="#__codelineno-0-800">800</a></span>
+<span class="normal"><a href="#__codelineno-0-801">801</a></span>
+<span class="normal"><a href="#__codelineno-0-802">802</a></span>
+<span class="normal"><a href="#__codelineno-0-803">803</a></span>
+<span class="normal"><a href="#__codelineno-0-804">804</a></span>
+<span class="normal"><a href="#__codelineno-0-805">805</a></span>
+<span class="normal"><a href="#__codelineno-0-806">806</a></span>
+<span class="normal"><a href="#__codelineno-0-807">807</a></span>
+<span class="normal"><a href="#__codelineno-0-808">808</a></span>
+<span class="normal"><a href="#__codelineno-0-809">809</a></span>
+<span class="normal"><a href="#__codelineno-0-810">810</a></span>
+<span class="normal"><a href="#__codelineno-0-811">811</a></span>
+<span class="normal"><a href="#__codelineno-0-812">812</a></span>
+<span class="normal"><a href="#__codelineno-0-813">813</a></span>
+<span class="normal"><a href="#__codelineno-0-814">814</a></span>
+<span class="normal"><a href="#__codelineno-0-815">815</a></span>
+<span class="normal"><a href="#__codelineno-0-816">816</a></span>
+<span class="normal"><a href="#__codelineno-0-817">817</a></span>
+<span class="normal"><a href="#__codelineno-0-818">818</a></span>
+<span class="normal"><a href="#__codelineno-0-819">819</a></span>
+<span class="normal"><a href="#__codelineno-0-820">820</a></span>
+<span class="normal"><a href="#__codelineno-0-821">821</a></span>
+<span class="normal"><a href="#__codelineno-0-822">822</a></span>
+<span class="normal"><a href="#__codelineno-0-823">823</a></span>
+<span class="normal"><a href="#__codelineno-0-824">824</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-776" name="__codelineno-0-776"></a><span class="k">def</span><span class="w"> </span><span class="nf">solve_crossed_grating</span><span class="p">(</span>
+<a id="__codelineno-0-777" name="__codelineno-0-777"></a>    <span class="n">layers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternedLayer</span><span class="p">],</span>
+<a id="__codelineno-0-778" name="__codelineno-0-778"></a>    <span class="n">period_um</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
+<a id="__codelineno-0-779" name="__codelineno-0-779"></a>    <span class="n">wavelength_um</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-780" name="__codelineno-0-780"></a>    <span class="n">incidence_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-781" name="__codelineno-0-781"></a>    <span class="n">eps_incident</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-782" name="__codelineno-0-782"></a>    <span class="n">eps_exit</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span><span class="p">,</span>
+<a id="__codelineno-0-783" name="__codelineno-0-783"></a>    <span class="n">max_order</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+<a id="__codelineno-0-784" name="__codelineno-0-784"></a>    <span class="n">azimuth_rad</span><span class="p">:</span> <span class="n">jax</span><span class="o">.</span><span class="n">Array</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-0-785" name="__codelineno-0-785"></a>    <span class="n">factorization</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;normal&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-786" name="__codelineno-0-786"></a>    <span class="n">doublings</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-787" name="__codelineno-0-787"></a>    <span class="n">grid</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<a id="__codelineno-0-788" name="__codelineno-0-788"></a>    <span class="n">truncation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;parallelogram&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-789" name="__codelineno-0-789"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CrossedGratingResult</span><span class="p">:</span>
+<a id="__codelineno-0-790" name="__codelineno-0-790"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Diffraction of a plane wave by a stack of 2D-periodic anisotropic layers.</span>
+<a id="__codelineno-0-791" name="__codelineno-0-791"></a>
+<a id="__codelineno-0-792" name="__codelineno-0-792"></a><span class="sd">    Args:</span>
+<a id="__codelineno-0-793" name="__codelineno-0-793"></a><span class="sd">        layers: :class:`PatternedLayer` s from the incident side down.</span>
+<a id="__codelineno-0-794" name="__codelineno-0-794"></a><span class="sd">        period_um: A :class:`Lattice`, or ``(Λx, Λy)`` in µm for a rectangular one.</span>
+<a id="__codelineno-0-795" name="__codelineno-0-795"></a><span class="sd">        wavelength_um: Vacuum wavelength in µm.</span>
+<a id="__codelineno-0-796" name="__codelineno-0-796"></a><span class="sd">        incidence_rad: Polar angle of incidence in the incident medium.</span>
+<a id="__codelineno-0-797" name="__codelineno-0-797"></a><span class="sd">        eps_incident: Real, positive permittivity of the incident half-space.</span>
+<a id="__codelineno-0-798" name="__codelineno-0-798"></a><span class="sd">        eps_exit: The exit half-space: a real, positive permittivity, or a</span>
+<a id="__codelineno-0-799" name="__codelineno-0-799"></a><span class="sd">            3×3 tensor for a crystal substrate (anisotropic, hyperbolic or</span>
+<a id="__codelineno-0-800" name="__codelineno-0-800"></a><span class="sd">            lossy, any orientation). Its orders are then the crystal&#39;s two</span>
+<a id="__codelineno-0-801" name="__codelineno-0-801"></a><span class="sd">            transmitted modes, each power-normalised, in place of p and s.</span>
+<a id="__codelineno-0-802" name="__codelineno-0-802"></a><span class="sd">        max_order: ``(M₁, M₂)``: orders ``|m| ≤ M₁``, ``|n| ≤ M₂`` along ``b₁``, ``b₂`` (static).</span>
+<a id="__codelineno-0-803" name="__codelineno-0-803"></a><span class="sd">        azimuth_rad: Plane of incidence, from the x axis.</span>
+<a id="__codelineno-0-804" name="__codelineno-0-804"></a><span class="sd">        factorization: ``&quot;normal&quot;`` (default) or ``&quot;laurent&quot;`` (static).</span>
+<a id="__codelineno-0-805" name="__codelineno-0-805"></a><span class="sd">        doublings: Doublings per layer (static); by default grows with the order.</span>
+<a id="__codelineno-0-806" name="__codelineno-0-806"></a><span class="sd">        grid: Sampling ``(G₁, G₂)`` of the cell (along ``a₁``, ``a₂``) for the</span>
+<a id="__codelineno-0-807" name="__codelineno-0-807"></a><span class="sd">            normal-vector method&#39;s smooth parts.</span>
+<a id="__codelineno-0-808" name="__codelineno-0-808"></a><span class="sd">        truncation: ``&quot;parallelogram&quot;`` (default) or ``&quot;circular&quot;`` (static).</span>
+<a id="__codelineno-0-809" name="__codelineno-0-809"></a><span class="sd">            Circular keeps ``|G| ≤ max(M₁, M₂)·g_min``, with ``g_min`` the</span>
+<a id="__codelineno-0-810" name="__codelineno-0-810"></a><span class="sd">            shortest reciprocal lattice vector: it respects the lattice&#39;s</span>
+<a id="__codelineno-0-811" name="__codelineno-0-811"></a><span class="sd">            symmetry (hexagonal included), and the results do not depend on the</span>
+<a id="__codelineno-0-812" name="__codelineno-0-812"></a><span class="sd">            primitive vectors chosen to describe it.</span>
+<a id="__codelineno-0-813" name="__codelineno-0-813"></a>
+<a id="__codelineno-0-814" name="__codelineno-0-814"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-0-815" name="__codelineno-0-815"></a><span class="sd">        :class:`CrossedGratingResult`: ``orders`` ``[N, 2]`` and ``r``, ``t``,</span>
+<a id="__codelineno-0-816" name="__codelineno-0-816"></a><span class="sd">        ``R``, ``T`` ``[..., N, out, in]``. Only order (0, 0) is incident.</span>
+<a id="__codelineno-0-817" name="__codelineno-0-817"></a><span class="sd">    &quot;&quot;&quot;</span>
+<a id="__codelineno-0-818" name="__codelineno-0-818"></a>    <span class="n">_check_x64</span><span class="p">()</span>
+<a id="__codelineno-0-819" name="__codelineno-0-819"></a>    <span class="n">orders</span><span class="p">,</span> <span class="n">zeroth</span><span class="p">,</span> <span class="n">scattering</span><span class="p">,</span> <span class="n">flux_in</span><span class="p">,</span> <span class="n">flux_out</span> <span class="o">=</span> <span class="n">_scattering</span><span class="p">(</span>
+<a id="__codelineno-0-820" name="__codelineno-0-820"></a>        <span class="n">layers</span><span class="p">,</span> <span class="n">period_um</span><span class="p">,</span> <span class="n">wavelength_um</span><span class="p">,</span> <span class="n">incidence_rad</span><span class="p">,</span> <span class="n">eps_incident</span><span class="p">,</span> <span class="n">eps_exit</span><span class="p">,</span> <span class="n">max_order</span><span class="p">,</span>
+<a id="__codelineno-0-821" name="__codelineno-0-821"></a>        <span class="n">azimuth_rad</span><span class="p">,</span> <span class="n">factorization</span><span class="p">,</span> <span class="n">doublings</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">truncation</span><span class="p">,</span>
+<a id="__codelineno-0-822" name="__codelineno-0-822"></a>    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+<a id="__codelineno-0-823" name="__codelineno-0-823"></a>    <span class="n">r</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">_order_results</span><span class="p">(</span><span class="n">scattering</span><span class="p">,</span> <span class="n">flux_in</span><span class="p">,</span> <span class="n">flux_out</span><span class="p">,</span> <span class="n">zeroth</span><span class="p">,</span> <span class="n">orders</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-0-824" name="__codelineno-0-824"></a>    <span class="k">return</span> <span class="n">CrossedGratingResult</span><span class="p">(</span><span class="n">orders</span><span class="o">=</span><span class="n">orders</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">R</span><span class="o">=</span><span class="n">R</span><span class="p">,</span> <span class="n">T</span><span class="o">=</span><span class="n">T</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

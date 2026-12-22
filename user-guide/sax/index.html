@@ -18,7 +18,7 @@
         <link rel="prev" href="../gdsfactory/">
       
       
-        <link rel="next" href="../modes/">
+        <link rel="next" href="../fiber-joint/">
       
       
         
@@ -949,10 +949,99 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#single-mode-phase-shifter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Single-mode phase shifter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guided-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guided interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#push-pull-modulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Push-pull modulation
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fiber-joint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fiber butt coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../finite-grating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finite slab gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1855,6 +1944,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#single-mode-phase-shifter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Single-mode phase shifter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guided-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guided interfaces
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#push-pull-modulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Push-pull modulation
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1985,6 +2107,44 @@ circuit, maps the surface-polariton dip, shows p→s conversion with the axis
 turned, and tunes the gap to critical coupling through the circuit:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>sax<span class="w"> </span>python<span class="w"> </span>examples/sax_otto_calcite.py
 </code></pre></div>
+<h2 id="single-mode-phase-shifter">Single-mode phase shifter<a class="headerlink" href="#single-mode-phase-shifter" title="Permanent link">&para;</a></h2>
+<p>The <a href="../modes/#layout-and-corner-sweep">LNOI400 example</a> writes the nominal
+layout first in the <code>verified</code> list of <code>optimization.json</code>. Pass its
+<code>neff</code> and <code>dn_dV</code> with the report's <code>wavelength_um</code> to the model factory.
+The following uses rounded coefficients from that run.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics.integrations.sax</span><span class="w"> </span><span class="kn">import</span> <span class="n">phase_shifter_model</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">phase</span> <span class="o">=</span> <span class="n">phase_shifter_model</span><span class="p">(</span><span class="n">neff</span><span class="o">=</span><span class="mf">1.78907923</span><span class="p">,</span> <span class="n">dn_dV</span><span class="o">=-</span><span class="mf">1.30775e-5</span><span class="p">,</span> <span class="n">wavelength_um</span><span class="o">=</span><span class="mf">1.55</span><span class="p">)</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">through</span> <span class="o">=</span> <span class="n">phase</span><span class="p">(</span><span class="n">length_um</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">voltage</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">]))[</span><span class="s2">&quot;o1&quot;</span><span class="p">,</span> <span class="s2">&quot;o2&quot;</span><span class="p">]</span>
+</code></pre></div>
+<p>Voltage is the potential difference between the two rails. This reciprocal
+model assumes matched ports, no attenuation and linear response at one
+wavelength. Length and voltage are differentiable. It does not predict
+dispersion, microwave response or reflections at the interfaces.</p>
+<h2 id="guided-interfaces">Guided interfaces<a class="headerlink" href="#guided-interfaces" title="Permanent link">&para;</a></h2>
+<p>The <a href="../fiber-joint/">fiber butt joint</a> exports a reciprocal reduced
+matrix for multiple guided modes at a fixed wavelength. For a sampled
+two-port over wavelength see the <a href="../finite-grating/">finite grating</a>.</p>
+<h2 id="push-pull-modulation">Push-pull modulation<a class="headerlink" href="#push-pull-modulation" title="Permanent link">&para;</a></h2>
+<p>Use the signed lower and upper arm slopes from
+<a href="../modes/#public-push-pull-modulator">the public modulator example</a>.
+Both arms see the same signal voltage. The fields already account
+for opposite drive directions in the two gaps.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics.integrations.sax</span><span class="w"> </span><span class="kn">import</span> <span class="n">push_pull_model</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">lower</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.84664314</span><span class="p">,</span> <span class="mf">1.331666e-5</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">upper</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.84664314</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.331666e-5</span><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">modulator</span> <span class="o">=</span> <span class="n">push_pull_model</span><span class="p">(</span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">wavelength_um</span><span class="o">=</span><span class="mf">1.55</span><span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">length</span> <span class="o">=</span> <span class="mf">7300.0</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">vpi</span> <span class="o">=</span> <span class="mf">1.55</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">length</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">lower</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">s</span> <span class="o">=</span> <span class="n">modulator</span><span class="p">(</span><span class="n">length_um</span><span class="o">=</span><span class="n">length</span><span class="p">,</span> <span class="n">voltage</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span> <span class="n">vpi</span><span class="p">]))</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="k">assert</span> <span class="n">jnp</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">&quot;o1&quot;</span><span class="p">,</span> <span class="s2">&quot;o3&quot;</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">]),</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">)</span>
+</code></pre></div>
+<p>This is an ideal four-port interferometer with two equal active
+lengths and lossless 50:50 splitters. Use <code>bias_rad</code> for an external
+upper-arm phase offset. With input o1, o3 and o4 give complementary
+powers. The model isolates the modulating sections. It omits the
+actual PDK couplers, bends, tapers, passive imbalance and RF response.</p>
 
 
 
@@ -2037,13 +2197,13 @@ turned, and tunes the gap to critical coupling through the circuit:</p>
         
         
           
-          <a href="../modes/" class="md-footer__link md-footer__link--next" aria-label="Next: Guided Modes and Beam Shifts">
+          <a href="../fiber-joint/" class="md-footer__link md-footer__link--next" aria-label="Next: Fiber butt coupling">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Guided Modes and Beam Shifts
+                Fiber butt coupling
               </div>
             </div>
             <div class="md-footer__button md-icon">

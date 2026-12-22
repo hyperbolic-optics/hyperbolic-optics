@@ -982,6 +982,62 @@
   
   
     <li class="md-nav__item">
+      <a href="user-guide/fiber-joint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fiber butt coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="user-guide/finite-grating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finite slab gratings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="user-guide/modes/" class="md-nav__link">
         
   
@@ -1918,15 +1974,14 @@
 <p><a href="https://github.com/hyperbolic-optics/hyperbolic-optics/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
 <a href="https://badge.fury.io/py/hyperbolic-optics"><img alt="PyPI version" src="https://badge.fury.io/py/hyperbolic-optics.svg" /></a>
 <a href="https://www.python.org/downloads/"><img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12+-blue.svg" /></a></p>
-<p>A comprehensive Python package for simulating the reflective properties of hyperbolic materials and anisotropic structures using the 4×4 transfer matrix method.</p>
+<p>Optics of anisotropic and hyperbolic materials: a 4×4 transfer-matrix engine for multilayers of any crystal, and differentiable JAX solvers for planar stacks, gratings, 2D-periodic metasurfaces and guided modes, read from gdsfactory layouts and usable as SAX circuit models.</p>
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Transfer Matrix Method</strong>: Accurate 4×4 transfer matrix implementation for anisotropic media</li>
-<li><strong>Multiple Scenarios</strong>: Support for incident angle sweeps, azimuthal rotations, dispersion analysis, and single-point calculations</li>
-<li><strong>Materials Library</strong>: Pre-configured materials including Quartz, Calcite, Sapphire, and Gallium Oxide</li>
-<li><strong>Mueller Matrix Analysis</strong>: Complete Stokes parameter and polarization analysis capabilities</li>
-<li><strong>Custom Materials</strong>: Define arbitrary materials with custom permittivity and permeability tensors</li>
-<li><strong>Visualization</strong>: Publication-quality plotting functions</li>
+<li><strong>Transfer matrix</strong>: 4×4 reflection, transmission and fields of anisotropic multilayers, swept in angle, azimuth, frequency and thickness, with Mueller and Jones analysis</li>
+<li><strong>Materials</strong>: phonon-polariton crystals (hBN, α-MoO₃, calcite, sapphire, quartz, SiC, Ga₂O₃, …), transparency-window crystals (LiNbO₃, TiO₂, …) and arbitrary ε and μ tensors</li>
+<li><strong>Differentiable solvers</strong> (<code>[jax]</code> extra): <a href="user-guide/differentiable/">planar stacks</a>, <a href="user-guide/gratings/">1D gratings</a>, <a href="user-guide/crossed-gratings/">2D-periodic metasurfaces</a> and <a href="user-guide/modes/">guided modes</a>, with exact gradients</li>
+<li><strong>gdsfactory and SAX</strong> (<code>[gdsfactory]</code> extra): <a href="user-guide/gdsfactory/">PDK layer stacks and metasurface layouts</a>, and <a href="user-guide/sax/">S-matrix models</a></li>
+<li><strong>Plotting</strong> in one publication style</li>
 </ul>
 <h2 id="quick-example">Quick Example<a class="headerlink" href="#quick-example" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Structure</span>
@@ -1971,11 +2026,14 @@
 <p>Or using uv (recommended):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>add<span class="w"> </span>hyperbolic-optics
 </code></pre></div>
+<p>The JAX solvers and gdsfactory integration are extras:
+<code>pip install "hyperbolic-optics[jax]"</code> or <code>"hyperbolic-optics[gdsfactory]"</code>.</p>
 <h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="getting-started/installation/">Installation Guide</a> - Detailed installation instructions</li>
 <li><a href="getting-started/quickstart/">Quick Start</a> - Get up and running quickly</li>
 <li><a href="user-guide/concepts/">User Guide</a> - Learn about core concepts</li>
+<li><a href="user-guide/gdsfactory/">gdsfactory Integration</a> - PDK stacks, metasurfaces and SAX models</li>
 <li><a href="api/structure/">API Reference</a> - Detailed API documentation</li>
 <li><a href="examples/basic/">Examples</a> - See more examples</li>
 </ul>

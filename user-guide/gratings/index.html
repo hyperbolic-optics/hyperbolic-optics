@@ -856,6 +856,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#refining-the-fourier-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refining the Fourier order
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#gradients-with-respect-to-geometry-on-hyperbolic-ridges" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -962,6 +973,62 @@
     
   
     Scattering Matrices and SAX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fiber-joint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fiber butt coupling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../finite-grating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Finite slab gratings
   
 
     
@@ -1863,6 +1930,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#refining-the-fourier-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refining the Fourier order
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#gradients-with-respect-to-geometry-on-hyperbolic-ridges" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2022,6 +2100,33 @@ roughly:</p>
 Doublings grow with <code>max_order</code> automatically (<code>rcwa.default_doublings</code>).
 Lossless gratings conserve energy to 1e-13 (dielectric, 41 orders) down to
 3e-8 (hyperbolic, 161 orders), far below the truncation error.</p>
+<h3 id="refining-the-fourier-order">Refining the Fourier order<a class="headerlink" href="#refining-the-fourier-order" title="Permanent link">&para;</a></h3>
+<p>Use <code>refine</code> outside JIT to choose a fixed order for optimization. For example,
+check zeroth-order p reflectance and its derivative per unit fill fraction
+at the same geometry across resolutions.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hyperbolic_optics.convergence</span><span class="w"> </span><span class="kn">import</span> <span class="n">refine</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">fill</span><span class="p">):</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="n">layer</span> <span class="o">=</span> <span class="n">rcwa</span><span class="o">.</span><span class="n">lamellar_layer</span><span class="p">(</span><span class="n">ridge</span><span class="p">,</span> <span class="n">eye</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">fill</span><span class="p">,</span> <span class="n">thickness_um</span><span class="o">=</span><span class="mf">0.35</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="n">result</span> <span class="o">=</span> <span class="n">rcwa</span><span class="o">.</span><span class="n">solve_grating</span><span class="p">([</span><span class="n">layer</span><span class="p">],</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.45</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">max_order</span><span class="o">=</span><span class="n">m</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">R</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">power</span><span class="p">,</span> <span class="n">slope</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">value_and_grad</span><span class="p">(</span><span class="n">objective</span><span class="p">)(</span><span class="mf">0.4</span><span class="p">)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;R_pp&quot;</span><span class="p">:</span> <span class="n">power</span><span class="p">,</span> <span class="s2">&quot;dR_dfill&quot;</span><span class="p">:</span> <span class="n">slope</span><span class="p">}</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">report</span> <span class="o">=</span> <span class="n">refine</span><span class="p">(</span><span class="n">evaluate</span><span class="p">,</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;R_pp&quot;</span><span class="p">:</span> <span class="mf">0.001</span><span class="p">,</span> <span class="s2">&quot;dR_dfill&quot;</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">})</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">last</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">converged</span><span class="p">,</span> <span class="n">last</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="n">last</span><span class="o">.</span><span class="n">changes</span><span class="p">)</span>
+</code></pre></div>
+<p>The tolerances are illustrative. Every pair among the last three solves must
+agree within each absolute tolerance, including every wavelength in an array.
+Use the same diffraction channels at every order. For crossed gratings, supply
+increasing pairs such as <code>[(2, 2), (4, 4), (6, 6), (8, 8)]</code> and select channels
+by their physical order. Check that circular truncations actually add harmonics.</p>
+<p>If <code>report.converged</code> is false, extend the schedule or investigate oscillations
+before trusting the design. Even a pass can miss a resonance. Recheck the
+optimized geometry at higher orders and against independent references.</p>
 <h3 id="gradients-with-respect-to-geometry-on-hyperbolic-ridges">Gradients with respect to geometry on hyperbolic ridges<a class="headerlink" href="#gradients-with-respect-to-geometry-on-hyperbolic-ridges" title="Permanent link">&para;</a></h3>
 <p>On some hyperbolic ridges (tilted-axis hBN) the truncated model ripples with
 the edge positions; the ripple's amplitude falls with <code>max_order</code> but its
