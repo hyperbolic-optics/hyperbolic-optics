@@ -94,6 +94,39 @@ Doublings grow with `max_order` automatically (`rcwa.default_doublings`).
 Lossless gratings conserve energy to 1e-13 (dielectric, 41 orders) down to
 3e-8 (hyperbolic, 161 orders), far below the truncation error.
 
+### Refining the Fourier order
+
+Use `refine` outside JIT to choose a fixed order for optimization. For example,
+check zeroth-order p reflectance and its derivative per unit fill fraction
+at the same geometry across resolutions.
+
+```python
+from hyperbolic_optics.convergence import refine
+
+def evaluate(m):
+    def objective(fill):
+        layer = rcwa.lamellar_layer(ridge, eye, fill=fill, thickness_um=0.35)
+        result = rcwa.solve_grating([layer], 0.9, 1.0, 0.0, 1.0, 1.45**2, max_order=m)
+        return result.R[m, 0, 0]
+
+    power, slope = jax.value_and_grad(objective)(0.4)
+    return {"R_pp": power, "dR_dfill": slope}
+
+report = refine(evaluate, [3, 5, 7, 9], atol={"R_pp": 0.001, "dR_dfill": 0.01})
+last = report.history[-1]
+print(report.converged, last.order, last.changes)
+```
+
+The tolerances are illustrative. Every pair among the last three solves must
+agree within each absolute tolerance, including every wavelength in an array.
+Use the same diffraction channels at every order. For crossed gratings, supply
+increasing pairs such as `[(2, 2), (4, 4), (6, 6), (8, 8)]` and select channels
+by their physical order. Check that circular truncations actually add harmonics.
+
+If `report.converged` is false, extend the schedule or investigate oscillations
+before trusting the design. Even a pass can miss a resonance. Recheck the
+optimized geometry at higher orders and against independent references.
+
 ### Gradients with respect to geometry on hyperbolic ridges
 
 On some hyperbolic ridges (tilted-axis hBN) the truncated model ripples with

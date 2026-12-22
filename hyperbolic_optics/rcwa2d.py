@@ -144,12 +144,18 @@ class Shape(NamedTuple):
 
 
 class PatternedLayer(NamedTuple):
-    """One layer: a background material and non-overlapping :class:`Shape` s."""
+    """One layer: a background material and non-overlapping :class:`Shape` s.
+
+    Optional ``edge_width`` is the width of a box filter in fractional lattice
+    coordinates along both primitive vectors. Use it for optimization and
+    recheck the hard polygons with ``edge_width=None`` before accepting a design.
+    """
 
     thickness_um: jax.Array
     background: jax.Array
     shapes: tuple[Shape, ...] = ()
     background_mu: jax.Array | None = None
+    edge_width: jax.Array | float | None = None
 
 
 class CrossedGratingResult(NamedTuple):
@@ -249,17 +255,24 @@ def _grid_wavevectors(k1_max: int, k2_max: int, lattice: Lattice):
 
 
 def _indicators(layer: PatternedLayer, k1_max: int, k2_max: int, lattice) -> list[jax.Array]:
-    """Exact coefficients of each shape's indicator on ``|m| ≤ k1_max, |n| ≤ k2_max``."""
+    """Polygon indicator coefficients, optionally filtered in lattice coordinates."""
     gx, gy = _grid_wavevectors(k1_max, k2_max, lattice)
     shape = gx.shape
     gx, gy = gx.reshape(-1), gy.reshape(-1)
     area = _vectors(lattice)[4]
-    return [
+    indicators = [
         (polygon_fourier(jnp.asarray(s.vertices), gx, gy) / area).reshape(
             jnp.shape(s.vertices)[:-2] + shape
         )
         for s in layer.shapes
     ]
+    if layer.edge_width is None:
+        return indicators
+    width = jnp.asarray(layer.edge_width)[..., None, None]
+    m = jnp.arange(-k1_max, k1_max + 1)[:, None]
+    n = jnp.arange(-k2_max, k2_max + 1)[None, :]
+    window = jnp.sinc(width * m) * jnp.sinc(width * n)
+    return [chi * window for chi in indicators]
 
 
 def _delta(shape) -> jax.Array:
@@ -411,6 +424,20 @@ def _convolve(chi, g_hat, out_x: int, out_y: int):
     return jnp.einsum("...abcd,...cd->...ab", gathered, g_hat)
 
 
+def _motif_center(shapes):
+    """Area centroid, independent of vertex sampling, winding and polygon order."""
+    area = 0.0
+    moment = 0.0
+    for shape in shapes:
+        v = jnp.asarray(shape.vertices)
+        w = jnp.roll(v, -1, axis=-2)
+        cross = v[..., 0] * w[..., 1] - v[..., 1] * w[..., 0]
+        signed = jnp.sum(cross, axis=-1, keepdims=True)
+        area = area + jnp.abs(signed)
+        moment = moment + jnp.sign(signed) * jnp.sum((v + w) * cross[..., None], axis=-2)
+    return moment / (3 * jnp.where(area > 0, area, 1))
+
+
 def _factorize(layer: PatternedLayer, which: str, max_order, lattice, orders, rule, grid):
     """``[[ε]]`` (or ``[[μ]]``) as ``[..., 3, 3, N, N]`` blocks."""
     mx, my = max_order
@@ -452,7 +479,17 @@ def _factorize(layer: PatternedLayer, which: str, max_order, lattice, orders, ru
 
     # frame-dependent parts are smooth: keep their harmonics up to q = 2·max_order
     qx_max, qy_max = 2 * mx, 2 * my
-    wide = _indicators(layer, 2 * mx + qx_max, 2 * my + qy_max, lattice)
+    # Anchor the sampled normal field to the motif. Otherwise translating a
+    # polygon by a fraction of a grid step changes the sampled projector and
+    # can move resonances. Restore the original Fourier phases after assembly.
+    offset = _motif_center(layer.shapes)
+    centered = layer._replace(
+        shapes=tuple(
+            shape._replace(vertices=jnp.asarray(shape.vertices) - offset[..., None, :])
+            for shape in layer.shapes
+        )
+    )
+    wide = _indicators(centered, 2 * mx + qx_max, 2 * my + qy_max, lattice)
     # smoothed over a tenth of the cell, so the field's direction is defined
     # everywhere but isolated points, and is the edge normal along straight edges
     a1, a2, _, _, _ = _vectors(lattice)
@@ -511,7 +548,12 @@ def _factorize(layer: PatternedLayer, which: str, max_order, lattice, orders, ru
     tensors = [background, *values]
     forward = assemble(tensors)
     reverse = assemble([jnp.conj(jnp.swapaxes(t, -1, -2)) for t in tensors])
-    return _blocks3(0.5 * (forward + jnp.conj(jnp.swapaxes(reverse, -1, -2))))
+    blocks = _blocks3(0.5 * (forward + jnp.conj(jnp.swapaxes(reverse, -1, -2))))
+    _, _, b1, b2, _ = _vectors(lattice)
+    wavevectors = jnp.asarray(orders) @ jnp.stack([b1, b2])
+    phase = jnp.exp(-1j * (offset @ wavevectors.T))
+    shift = phase[..., :, None] * jnp.conj(phase[..., None, :])
+    return blocks * shift[..., None, None, :, :]
 
 
 # ---------------------------------------------------------------------------

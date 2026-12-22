@@ -1,4 +1,4 @@
-"""Labelled results from a layout (``simulate_*``) or a hand-written stack (``solve_*``).
+"""Labelled results from a layout (``simulate_*``) or a hand-written stack (``*_response``).
 
 Amplitudes are ``[..., out, in]`` with 0 = p and 1 = s.
 """
@@ -39,9 +39,9 @@ __all__ = [
     "simulate_crossed_grating",
     "simulate_grating",
     "simulate_stack",
-    "solve_crossed_grating",
-    "solve_grating",
-    "solve_stack",
+    "crossed_grating_response",
+    "grating_response",
+    "stack_response",
     "stack_sax_model",
 ]
 
@@ -133,7 +133,7 @@ class GratingResponse:
 def _layer_tensors(stack: VerticalStack, wavelengths: np.ndarray, azimuths: np.ndarray):
     """Lab-frame tensors ``[F, B, L, 3, 3]``, the sample turned by each azimuth."""
     if stack.patterned:
-        raise ValueError("This stack has patterned layers: use solve_grating.")
+        raise ValueError("This stack has patterned layers: use grating_response.")
     turn = bcm.rotation_matrix(0.0, 0.0, jnp.radians(jnp.asarray(azimuths)))[None]  # [1, B, 3, 3]
     tensors = []
     for layer in stack.layers:
@@ -152,7 +152,7 @@ def _power(r, t, eps_in, eps_out, sin_theta):
     return np.abs(r) ** 2, np.abs(t) ** 2 * flux
 
 
-def solve_stack(
+def stack_response(
     stack: VerticalStack,
     wavelengths_um: ArrayLike,
     angles_deg: ArrayLike,
@@ -268,7 +268,7 @@ def simulate_stack(
     was simulated can be inspected.
     """
     stack = vertical_stack(component, layer_stack, point_um, materials, ambient)
-    return stack, solve_stack(stack, wavelengths_um, angles_deg, azimuths_deg, solver)
+    return stack, stack_response(stack, wavelengths_um, angles_deg, azimuths_deg, solver)
 
 
 # ---------------------------------------------------------------------------
@@ -276,7 +276,7 @@ def simulate_stack(
 # ---------------------------------------------------------------------------
 
 
-def solve_grating(
+def grating_response(
     grating: LineGrating,
     stack: VerticalStack,
     wavelengths_um: ArrayLike,
@@ -320,7 +320,7 @@ def simulate_grating(
 ) -> tuple[LineGrating, VerticalStack, GratingResponse]:
     """A line grating in a layout, etched into the PDK's stack: geometry, stack, response."""
     grating, stack = grating_stack(component, grating_layer, layer_stack, materials, ambient)
-    response = solve_grating(
+    response = grating_response(
         grating, stack, wavelengths_um, angles_deg, azimuth_deg, max_order, edge_width
     )
     return grating, stack, response
@@ -361,7 +361,7 @@ class CrossedGratingResponse:
         return _mueller(amplitudes[..., self.order(*order), :, :])
 
 
-def solve_crossed_grating(
+def crossed_grating_response(
     cell: UnitCell,
     stack: VerticalStack,
     wavelengths_um: ArrayLike,
@@ -422,7 +422,7 @@ def simulate_crossed_grating(
         component, pattern_layer, layer_stack, materials, ambient, period_um,
         lattice_um=lattice_um,
     )  # fmt: skip
-    response = solve_crossed_grating(
+    response = crossed_grating_response(
         cell, stack, wavelengths_um, angles_deg, azimuth_deg, max_order, factorization, truncation
     )
     return cell, stack, response

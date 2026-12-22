@@ -116,30 +116,24 @@ class VerticalStack:
     def exit_medium(self, wavelength_um: Any) -> jax.Array:
         """The exit half-space for 2D-periodic solves (:mod:`~hyperbolic_optics.rcwa2d`).
 
-        A real scalar ε where it is isotropic and lossless; otherwise its 3×3
-        tensor -- a crystal, hyperbolic or absorbing substrate, whose two
-        transmitted modes then replace p and s. Decided at ``wavelength_um``, or
-        under ``jit`` at a representative wavelength of the material.
+        A real scalar ε for a real, isotropic material; otherwise its 3×3 tensor
+        -- a crystal, hyperbolic or absorbing substrate, whose two transmitted
+        modes then replace p and s. Decided from the material, the same eagerly
+        and under ``jit``: a named model by its own fit, a number or tensor by
+        its value, and a callable is always solved as a general substrate.
         """
         wavelength = jnp.asarray(wavelength_um, dtype=float)
-        traced = isinstance(wavelength, jax.core.Tracer)
         spec = self.exit
         while isinstance(spec, Oriented):
             spec = spec.material
-        if not traced:
-            probe = wavelength
-        elif isinstance(spec, str):
-            probe = 2e4 / sum(dispersion.frequency_range(spec))  # mid-window, cm⁻¹ → µm
-        else:
-            probe = 1.55
+        if callable(spec):
+            return material_tensor(self.exit, wavelength)
+        # constants are exact anywhere; a named model is judged inside its fit window
+        probe = 2e4 / sum(dispersion.frequency_range(spec)) if isinstance(spec, str) else 1.0
         with jax.ensure_compile_time_eval():  # a static decision, even under jit
             tensor = np.asarray(material_tensor(self.exit, probe))
         if np.all(_real_scalar(tensor, np)):
-            return (
-                self.half_space_permittivity("exit", wavelength)
-                if traced
-                else tensor[..., 0, 0].real
-            )
+            return self.half_space_permittivity("exit", wavelength)
         return material_tensor(self.exit, wavelength)
 
 
@@ -234,6 +228,10 @@ def vertical_profile(
         if inside:
             low, high = sorted((level.zmin, level.zmin + level.thickness))
             present.append((name, level, low, high))
+    return _resolve_column(present, point_um)
+
+
+def _resolve_column(present, point_um):
     if not present:
         raise ValueError(f"No layer-stack level is present at {point_um}.")
 

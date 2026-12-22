@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from gdsfactory.technology import LayerLevel, LayerStack, LogicalLayer  # noqa: E402
 
-from hyperbolic_optics import bcm, rcwa  # noqa: E402
+from hyperbolic_optics import bcm, plots, rcwa  # noqa: E402
 from hyperbolic_optics.integrations import gdsfactory as hog  # noqa: E402
 
 OUT = Path(__file__).parent / "output"
@@ -165,16 +165,6 @@ def layer_stack(design):
     )
 
 
-def _style(ax):
-    ax.grid(True, color="#e4e3dd", linewidth=0.6)
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("#6b6a64")
-    ax.tick_params(colors="#6b6a64", labelcolor="#1f1f1e", labelsize=8)
-
-
 def main():
     OUT.mkdir(exist_ok=True)
     gf.gpdk.PDK.activate()
@@ -236,78 +226,30 @@ def main():
     print(f"  the same grating with the axis along the normal: T₋₁ {float(flat[0]):.1e}, "
           f"T₊₁ {float(flat[1]):.1e} (TM evanescent: ε_xx < 0 < ε_zz)")  # fmt: skip
 
-    # --- figure -------------------------------------------------------------
-    ink, blue, orange, muted = "#1f1f1e", "#2a78d6", "#eb6834", "#6b6a64"
-    fig, axes = plt.subplots(2, 2, figsize=(11.0, 8.0), constrained_layout=True)
-
-    ax = axes[0, 0]
-    _style(ax)
-    negative = refraction * angles < 0
-    ax.fill_between(angles, -90, 90, where=negative, color="#dcdad2", linewidth=0,
+    # --- figures ------------------------------------------------------------
+    dark, light = plt.get_cmap("PuRd")(0.85), plt.get_cmap("PuRd")(0.5)
+    fig, ax = plots.styled_axes("a")
+    ax.fill_between(angles, -90, 90, where=refraction * angles < 0, color="0.92", linewidth=0,
                     label="negative refraction")  # fmt: skip
-    ax.plot(angles, refraction, color=blue, linewidth=2, label="this package (Berreman modes)")
+    ax.plot(angles, angles, color="0.55", linewidth=1, linestyle=":", label="undeviated")
+    ax.plot(angles, refraction, color=dark, linewidth=2, label="Berreman modes")
     ax.plot(list(FDTDX_ANALYTIC), list(FDTDX_ANALYTIC.values()), linestyle="none", marker="o",
-            markersize=7, markerfacecolor="none", color=orange,
-            label="FDTDX example, ±45° (analytic)")  # fmt: skip
-    ax.plot(
-        angles,
-        angles,
-        color=muted,
-        linewidth=1,
-        linestyle=":",
-        label="undeviated (energy along the incident beam)",
-    )
+            markersize=8, markerfacecolor="none", color=light, label="FDTDX, ±45°")  # fmt: skip
     ax.set_ylim(-90, 90)
-    ax.set_title(f"(a) energy refraction in tilted calcite, {DRIVE_CM:.0f} cm⁻¹, TM",
-                 fontsize=9, color=ink, loc="left")  # fmt: skip
-    ax.set_xlabel("angle of incidence (°)", fontsize=9, color=ink)
-    ax.set_ylabel("energy direction in the crystal (°)", fontsize=9, color=ink)
-    ax.legend(frameon=False, fontsize=8, loc="lower right")
+    ax.set_xlabel(r"Angle of incidence ($^\circ$)")
+    ax.set_ylabel(r"Energy direction ($^\circ$)")
+    ax.legend(frameon=False, fontsize=13, loc="lower right")
+    fig.savefig(OUT / "calcite_refraction.png", dpi=300, bbox_inches="tight")
 
-    ax = axes[0, 1]
-    _style(ax)
-    steps = np.arange(1, len(history) + 1)
-    ax.plot(steps, history[:, 0], color=blue, linewidth=2, label="T₋₁ (refracted negatively)")
-    ax.plot(steps, history[:, 1], color=orange, linewidth=2, label="T₊₁ (refracted positively)")
-    ax.set_title(f"(b) optimisation, normal incidence, p in, Λ = {PERIOD:.2f} µm",
-                 fontsize=9, color=ink, loc="left")  # fmt: skip
-    ax.set_xlabel("Adam step", fontsize=9, color=ink)
-    ax.set_ylabel("diffraction efficiency", fontsize=9, color=ink)
-    ax.legend(frameon=False, fontsize=8)
-
-    ax = axes[1, 0]
-    _style(ax)
-    ax.plot(wavenumbers, t_minus, color=blue, linewidth=2, label="T₋₁")
-    ax.plot(wavenumbers, t_plus, color=orange, linewidth=2, label="T₊₁")
-    ax.axvline(DRIVE_CM, color=ink, linewidth=1, linestyle=":")
-    ax.set_title("(c) from the GDS and the LayerStack, 81 orders, p in",
-                 fontsize=9, color=ink, loc="left")  # fmt: skip
-    ax.set_xlabel("wavenumber (cm⁻¹)", fontsize=9, color=ink)
-    ax.set_ylabel("diffraction efficiency", fontsize=9, color=ink)
-    ax.legend(frameon=False, fontsize=8)
-
-    ax = axes[1, 1]
-    _style(ax)
-    polygons = layout.get_polygons_points(layers=[LAYER])[gf.get_layer(LAYER)]
-    for polygon in sorted(polygons, key=lambda q: q[:, 0].min())[:5]:
-        ax.fill(polygon[:, 0], polygon[:, 1], color=blue, alpha=0.85, linewidth=0)
-    ax.set_xlim(-1.0, 5 * fabricated.period_um)
-    ax.set_ylim(-5, fabricated.length_um + 5)
-    ax.set_title(
-        f"(d) {gds.name}, 5 of {fabricated.n_periods} ridges: width "
-        f"{fabricated.fill * fabricated.period_um:.3f} µm",
-        fontsize=9, color=ink, loc="left",
-    )  # fmt: skip
-    ax.set_xlabel("x (µm)", fontsize=9, color=ink)
-    ax.set_ylabel("y (µm)", fontsize=9, color=ink)
-
-    fig.suptitle(
-        f"Calcite, optic axis 25° above the surface: a symmetric grating that diffracts one way "
-        f"(etch {design['etch_um']:.2f} µm on {design['slab_um']:.2f} µm, free-standing)",
-        fontsize=10, color=ink, x=0.01, ha="left",
-    )  # fmt: skip
-    fig.savefig(OUT / "calcite_negative_refraction.png", dpi=160)
-    print(f"\nFigure: {OUT / 'calcite_negative_refraction.png'}")
+    fig, ax = plots.styled_axes("b")
+    ax.axvline(DRIVE_CM, color="0.55", linewidth=1, linestyle=":")
+    ax.plot(wavenumbers, t_minus, color=dark, linewidth=2, label=r"$T_{-1}$, refracted negatively")
+    ax.plot(wavenumbers, t_plus, color=light, linewidth=2, label=r"$T_{+1}$")
+    ax.set_xlabel(r"$\omega/2\pi c$ (cm$^{-1}$)")
+    ax.set_ylabel("Diffraction efficiency, p in")
+    ax.legend(frameon=False, fontsize=13)
+    fig.savefig(OUT / "calcite_grating.png", dpi=300, bbox_inches="tight")
+    print(f"\nFigures: {OUT}/calcite_refraction.png, calcite_grating.png")
 
 
 if __name__ == "__main__":

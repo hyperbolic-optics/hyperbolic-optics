@@ -73,6 +73,8 @@ jax.grad(objective)(jnp.asarray(3.6))
 ```
 
 Wrap repeated calls in `jax.jit(..., static_argnames="doublings")`.
+`plots.plot_map(x, y, values, xlabel)` draws any such map in the package's
+style, and `plots.styled_axes()` gives a styled figure for line plots.
 `examples/optimize_polarization_converter.py` optimises a film's thickness and
 axis angle with Adam, then re-checks the result with `Structure`.
 
@@ -131,6 +133,30 @@ supplement: a related implementation, not a reproduction.
 
 Tests: `tests/test_bcm.py` (closed forms, the NumPy engine to ~1e-14,
 gradients, energy) and `tests/test_crystal_substrates.py`.
+
+## Spectral gradients with limited memory
+
+For an objective that averages independent wavelength samples, accumulate
+the mean and parameter gradients in blocks. Choose a fixed block size and
+return one real scalar per wavelength. The final block can be shorter.
+The helper pads it with the last wavelength and masks the duplicates.
+
+```python
+from hyperbolic_optics.batching import mean_value_and_grad
+
+def conversion(d, wl):
+    return bcm.solve_stack(film[None], d, wl, 0.0, 1.0, 1.52**2).T[..., 1, 0]
+
+evaluate = jax.jit(lambda d, wl: mean_value_and_grad(conversion, d, wl, chunk_size=8))
+mean_power, thickness_gradient = evaluate(jnp.array([3.6]), jnp.linspace(0.6, 0.7, 41))
+```
+
+The helper differentiates each block before summing. It requires independent
+samples and a mean objective. A fit that normalizes by the largest value
+over the entire spectrum would couple different blocks. Smaller blocks can
+reduce memory at the cost of throughput. Measure on the target device.
+The MoO₃ example accepts `--chunk-size 2` for the Adam iterations.
+Its separate convergence checks still evaluate the whole design band.
 
 ## Limitations
 

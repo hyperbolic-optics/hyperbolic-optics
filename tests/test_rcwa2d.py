@@ -126,17 +126,19 @@ class TestReductions:
         ("factorization", "rule_1d"), [("normal", "li"), ("laurent", "laurent")]
     )
     @pytest.mark.parametrize("ridge", [SILICON, LN_TILTED], ids=["isotropic", "tensor"])
-    def test_x_stripes_are_the_1d_solver(self, factorization, rule_1d, ridge):
+    @pytest.mark.parametrize("edge_width", [None, 0.04])
+    def test_x_stripes_are_the_1d_solver(self, factorization, rule_1d, ridge, edge_width):
         """A rectangle spanning the cell in y is a line grating; conical incidence."""
         period, width, offset = 0.9, 0.36, 0.02
         shape = rcwa2d.Shape(rcwa2d.rectangle((offset + width / 2, 0.3), (width, 0.6)), ridge)
-        stripes = rcwa2d.PatternedLayer(0.3, EYE, (shape,))
+        stripes = rcwa2d.PatternedLayer(0.3, EYE, (shape,), edge_width=edge_width)
         crossed = rcwa2d.solve_crossed_grating(
             [stripes], (period, 0.6), 1.0, 0.35, 1.0, 2.1, (8, 1), azimuth_rad=0.4,
             factorization=factorization,
         )  # fmt: skip
         line = rcwa.solve_grating(
-            [rcwa.lamellar_layer(ridge, EYE, width / period, 0.3, offset=offset / period)],
+            [rcwa.lamellar_layer(ridge, EYE, width / period, 0.3, offset=offset / period,
+                                 edge_width=edge_width or 0.0)],
             period, 1.0, 0.35, 1.0, 2.1, 8, azimuth_rad=0.4, factorization=rule_1d,
         )  # fmt: skip
         row = np.asarray(crossed.orders)[:, 1] == 0
@@ -582,3 +584,31 @@ class TestCrystalSubstrate:
         step = 1e-6
         difference = (transmitted(0.25 + step) - transmitted(0.25 - step)) / (2 * step)
         assert float(jax.grad(transmitted)(0.25)) == pytest.approx(float(difference), rel=1e-6)
+
+
+def test_translation_only_changes_diffraction_phases():
+    lattice = rcwa2d.Lattice((0.92, 0.13), (0.07, 0.84))
+    shift = np.array([0.173, -0.093])
+    shapes = (
+        rcwa2d.Shape(rcwa2d.ellipse((0.25, 0.24), (0.17, 0.11), 24, 0.4), LN_TILTED),
+        rcwa2d.Shape(rcwa2d.rectangle((0.7, 0.6), (0.12, 0.14))[::-1], SILICON),
+    )
+
+    def solve(delta):
+        moved = tuple(s._replace(vertices=s.vertices + delta) for s in shapes)
+        return rcwa2d.solve_crossed_grating(
+            [rcwa2d.PatternedLayer(0.23, EYE, moved)],
+            lattice,
+            0.68,
+            0.13,
+            1.0,
+            2.1,
+            (2, 2),
+            grid=(33, 35),
+        )
+
+    reference, translated = solve(np.zeros(2)), solve(shift)
+    fractional = np.linalg.solve(np.array(lattice).T, shift)
+    phase = np.exp(-2j * np.pi * (reference.orders @ fractional))
+    for before, after in ((reference.r, translated.r), (reference.t, translated.t)):
+        np.testing.assert_allclose(after, before * phase[:, None, None], atol=1e-10, rtol=0)

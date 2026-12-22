@@ -170,12 +170,14 @@ def _rotation_text(ax: plt.Axes, rotation_y: float | None) -> None:
         )
 
 
-def _reflectance_colorbar(fig: plt.Figure, ax: plt.Axes, im) -> None:
-    """Add the custom-positioned 'Reflectance' colorbar to the right of ``ax``."""
+def _reflectance_colorbar(
+    fig: plt.Figure, ax: plt.Axes, im, label: str = "Reflectance", vmax: float = 1.0
+) -> None:
+    """Add the custom-positioned colorbar (0 to ``vmax``) to the right of ``ax``."""
     pos = ax.get_position()
     cbar_ax = fig.add_axes([pos.x1 + 0.01, pos.y0 + 0.12, 0.01, pos.height * 0.8])
-    cbar = fig.colorbar(im, cax=cbar_ax, shrink=0.8, aspect=2, ticks=[0, 0.5, 1])
-    cbar.set_label("Reflectance", size=16)
+    cbar = fig.colorbar(im, cax=cbar_ax, shrink=0.8, aspect=2, ticks=[0, vmax / 2, vmax])
+    cbar.set_label(label, size=16)
     cbar.ax.yaxis.set_tick_params(
         labelsize=14, width=0, length=0, direction="in", right=True, left=True, top=True
     )
@@ -579,6 +581,59 @@ def plot_stokes_parameters(
     _save_and_show(save_name)
 
 
+def _map_axes(x, y, param, xlabel, ylabel, label, title, vmax=1.0, cmap=None):
+    """One house-style heatmap panel; returns ``(fig, ax, mesh)``."""
+    param = _require_2d(param, "param")
+    PlotStyle.initialize()
+    fig, ax = _single_axis()
+    cmap = CONFIG["PLOT"]["COLORMAP"] if cmap is None else cmap
+    im = ax.pcolormesh(x, y, param, cmap=cmap, vmin=0, vmax=vmax)
+    ax.set_ylim(y[0], y[-1])
+    _style_heatmap_ticks(ax)
+    ax.set_xlabel(xlabel, fontsize=CONFIG["PLOT"]["LABEL_SIZE"], labelpad=10)
+    ax.set_ylabel(ylabel, fontsize=CONFIG["PLOT"]["LABEL_SIZE"], labelpad=10)
+    _subplot_label(ax, label)
+    _panel_title(ax, title)
+    ax.set_box_aspect(1)
+    return fig, ax, im
+
+
+def styled_axes(
+    label: str | None = None, figsize: tuple[float, float] = (6.5, 5)
+) -> tuple[plt.Figure, plt.Axes]:
+    """A one-panel figure in the package's style for line plots, with an ``(a)``-style label."""
+    PlotStyle.initialize()
+    fig, ax = plt.subplots(figsize=figsize)
+    PlotStyle.style_axis(ax)
+    if label:
+        _subplot_label(ax, label)
+    return fig, ax
+
+
+def plot_map(
+    x: np.ndarray,
+    y: np.ndarray,
+    param: np.ndarray,
+    xlabel: str,
+    ylabel: str = _FREQ_LABEL,
+    title: str | None = None,
+    colorbar_label: str = "Reflectance",
+    vmax: float = 1.0,
+    save_name: str | None = None,
+    label: str = "a",
+    cmap: str | None = None,
+) -> None:
+    """Any 2D map ``param[len(y), len(x)]`` in the package's style, e.g. from the JAX solvers.
+
+    ``cmap`` defaults to the reflectance colormap (dark where little is
+    reflected); pass ``"PuRd"`` for a quantity that is mostly zero, such as
+    polarization conversion.
+    """
+    fig, ax, im = _map_axes(x, y, param, xlabel, ylabel, label, title, vmax, cmap)
+    _reflectance_colorbar(fig, ax, im, colorbar_label, vmax)
+    _save_and_show(save_name)
+
+
 def plot_kx_frequency(
     structure: Structure,
     param: np.ndarray,
@@ -601,33 +656,12 @@ def plot_kx_frequency(
         Shows polariton dispersion with kx/k0 on x-axis and frequency on
         y-axis. Useful for identifying resonance branches.
     """
-    param = _require_2d(param, "param")
-    PlotStyle.initialize()
-    fig, ax = _single_axis()
-
     kx, max_kx = _kx_axis(structure)
-    frequency = structure.frequency
-    im = ax.pcolormesh(kx, frequency, param, cmap=CONFIG["PLOT"]["COLORMAP"], vmin=0, vmax=1)
-
+    fig, ax, im = _map_axes(kx, structure.frequency, param, r"$k_x/k_0$", _FREQ_LABEL, label, title)
     ax.set_xlim(-max_kx, max_kx)
-    if max_kx < 3:
-        step = 1
-    elif max_kx < 8:
-        step = 2
-    elif max_kx < 15:
-        step = 3
-    else:
-        step = 5
+    step = 1 if max_kx < 3 else 2 if max_kx < 8 else 3 if max_kx < 15 else 5
     ax.set_xticks(_symmetric_ticks(max_kx, step))
-    ax.set_ylim(frequency[0], frequency[-1])
-    _style_heatmap_ticks(ax)
-    ax.set_xlabel(r"$k_x/k_0$", fontsize=CONFIG["PLOT"]["LABEL_SIZE"], labelpad=10)
-    ax.set_ylabel(_FREQ_LABEL, fontsize=CONFIG["PLOT"]["LABEL_SIZE"], labelpad=10)
-    _subplot_label(ax, label)
     _rotation_text(ax, rotation_y)
-    _panel_title(ax, title)
-    ax.set_box_aspect(1)
-
     _reflectance_colorbar(fig, ax, im)
     _save_and_show(save_name)
 

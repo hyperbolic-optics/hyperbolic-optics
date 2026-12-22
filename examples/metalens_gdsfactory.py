@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 from hyperbolic_optics import metasurfaces as ms  # noqa: E402
-from hyperbolic_optics import rcwa2d  # noqa: E402
+from hyperbolic_optics import plots, rcwa2d  # noqa: E402
 from hyperbolic_optics.integrations import gdsfactory as hog  # noqa: E402
 
 OUT = Path(__file__).parent / "output"
@@ -86,16 +86,6 @@ def spot(sites, values):
     power = intensity[np.hypot(x, y) <= 1.5 * fwhm].sum()
     efficiency = power / (np.sum(np.abs(np.asarray(aperture)) ** 2) * N_GLASS)
     return coords - coords[i], cut, fwhm, efficiency
-
-
-def _style(ax):
-    ax.grid(True, color="#e4e3dd", linewidth=0.6)
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("#6b6a64")
-    ax.tick_params(colors="#6b6a64", labelcolor="#1f1f1e", labelsize=8)
 
 
 def main(max_order=8):
@@ -160,44 +150,29 @@ def main(max_order=8):
           f"{component.info['n_cells']} fin cell. Read back, {len(probe)} sites re-simulated "
           f"from the GDS match the library to {mismatch:.1e}")  # fmt: skip
 
-    ink, blue, orange, muted = "#1f1f1e", "#2a78d6", "#eb6834", "#6b6a64"
-    fig, axes = plt.subplots(1, 3, figsize=(13.0, 3.8), constrained_layout=True)
-    ax = axes[0]
-    image = ax.pcolormesh(widths * 1e3, lengths * 1e3, worst, cmap="Blues", shading="nearest")
-    ax.plot(fin_dims[1] * 1e3, fin_dims[0] * 1e3, "o", markerfacecolor="none",
-            markeredgecolor=orange, markersize=10, markeredgewidth=2)  # fmt: skip
-    fig.colorbar(image, ax=ax, label="conversion, worst of 0° and 45°")
-    ax.set_xlabel("fin width (nm)", fontsize=9, color=ink)
-    ax.set_ylabel("fin length (nm)", fontsize=9, color=ink)
-    ax.set_title("(a) fin, 2D RCWA", fontsize=9, color=ink, loc="left")
+    dark, light = plt.get_cmap("PuRd")(0.85), plt.get_cmap("PuRd")(0.5)
+    fig, ax = plots.styled_axes("a")
+    ax.plot(np.degrees(angles), efficiencies, color=dark, linewidth=2, label="in a fixed lattice")
+    ax.plot(np.degrees(angles), np.abs(converted(ideal)) ** 2 / N_GLASS, color=light,
+            linewidth=2, linestyle="--", label="ideal rotator")  # fmt: skip
+    ax.set_xlabel(r"Fin angle ($^\circ$)")
+    ax.set_ylabel("Converted power")
+    ax.set_ylim(0, 1.1)
+    ax.legend(frameon=False, fontsize=14, loc="lower right")
+    fig.savefig(OUT / "metalens_conversion.png", dpi=300, bbox_inches="tight")
 
-    ax = axes[1]
-    _style(ax)
-    degrees = np.degrees(angles)
-    ax.plot(degrees, efficiencies, color=blue, linewidth=2, label="conversion, in the lattice")
-    ax.plot(degrees, np.abs(converted(ideal)) ** 2 / N_GLASS, color=muted, linewidth=1.5,
-            linestyle="--", label="conversion, ideal rotator")  # fmt: skip
-    ax.plot(degrees, np.angle(converted(real) / converted(ideal)), color=orange, linewidth=2,
-            label="phase error (rad)")  # fmt: skip
-    ax.set_xlabel("fin angle (°)", fontsize=9, color=ink)
-    ax.set_title("(b) the fin turned in its lattice", fontsize=9, color=ink, loc="left")
-    ax.legend(fontsize=8, frameon=False)
-
-    ax = axes[2]
-    _style(ax)
+    fig, ax = plots.styled_axes("b")
     near_real, near_ideal = np.abs(x_real) < 3, np.abs(x_ideal) < 3
-    ax.plot(x_ideal[near_ideal], cut_ideal[near_ideal] / cut_ideal.max(), color=muted,
-            linewidth=1.5, linestyle="--", label="ideal rotators")  # fmt: skip
-    ax.plot(x_real[near_real], cut_real[near_real] / cut_ideal.max(), color=blue, linewidth=2,
-            label="designed from the library")  # fmt: skip
-    ax.axvspan(-airy / 2, airy / 2, color="#e4e3dd", alpha=0.8, linewidth=0,
-               label="diffraction-limited FWHM")  # fmt: skip
-    ax.set_xlabel("x in the focal plane (µm)", fontsize=9, color=ink)
-    ax.set_ylabel("intensity (ideal peak = 1)", fontsize=9, color=ink)
-    ax.set_title(f"(c) focal spot at f = {FOCAL:.0f} µm", fontsize=9, color=ink, loc="left")
-    ax.legend(fontsize=8, frameon=False, loc="upper left")
-    fig.savefig(OUT / "metalens.png", dpi=160)
-    print(f"\nFigure: {OUT / 'metalens.png'}")
+    ax.axvspan(-airy / 2, airy / 2, color="0.92", linewidth=0, label="diffraction limit")
+    ax.plot(x_ideal[near_ideal], cut_ideal[near_ideal] / cut_ideal.max(), color=light,
+            linewidth=2, linestyle="--", label="ideal rotators")  # fmt: skip
+    ax.plot(x_real[near_real], cut_real[near_real] / cut_ideal.max(), color=dark, linewidth=2,
+            label="from the library")  # fmt: skip
+    ax.set_xlabel(r"$x$ in the focal plane ($\mu$m)")
+    ax.set_ylabel("Intensity (ideal peak = 1)")
+    ax.legend(frameon=False, fontsize=14, loc="upper right")
+    fig.savefig(OUT / "metalens_focus.png", dpi=300, bbox_inches="tight")
+    print(f"\nFigures: {OUT}/metalens_conversion.png, metalens_focus.png")
 
 
 if __name__ == "__main__":

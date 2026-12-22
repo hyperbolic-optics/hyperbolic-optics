@@ -4,16 +4,16 @@
 [![PyPI version](https://badge.fury.io/py/hyperbolic-optics.svg)](https://badge.fury.io/py/hyperbolic-optics)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 
-A comprehensive Python package for simulating the reflective properties of hyperbolic materials and anisotropic structures using the 4×4 transfer matrix method.
+Optics of anisotropic and hyperbolic materials: a 4×4 transfer-matrix engine for multilayers of any crystal, and differentiable JAX solvers for planar stacks, gratings, 2D-periodic metasurfaces and guided modes, read from gdsfactory layouts and usable as SAX circuit models.
+
 
 ## Features
 
-- **Transfer Matrix Method**: Accurate 4×4 transfer matrix implementation for anisotropic media
-- **Multiple Scenarios**: Support for incident angle sweeps, azimuthal rotations, dispersion analysis, and single-point calculations
-- **Materials Library**: Pre-configured materials including Quartz, Calcite, Sapphire, and Gallium Oxide
-- **Mueller Matrix Analysis**: Complete Stokes parameter and polarization analysis capabilities
-- **Custom Materials**: Define arbitrary materials with custom permittivity and permeability tensors
-- **Visualization**: Publication-quality plotting functions
+- **Transfer matrix**: 4×4 reflection, transmission and fields of anisotropic multilayers, swept in angle, azimuth, frequency and thickness, with Mueller and Jones analysis
+- **Materials**: phonon-polariton crystals (hBN, α-MoO₃, calcite, sapphire, quartz, SiC, Ga₂O₃, …), transparency-window crystals (LiNbO₃, TiO₂, …) and arbitrary ε and μ tensors
+- **Differentiable solvers** (`[jax]` extra): [planar stacks](user-guide/differentiable.md), [1D gratings](user-guide/gratings.md), [2D-periodic metasurfaces](user-guide/crossed-gratings.md) and [guided modes](user-guide/modes.md), with exact gradients
+- **gdsfactory and SAX** (`[gdsfactory]` extra): [PDK layer stacks and metasurface layouts](user-guide/gdsfactory.md), and [S-matrix models](user-guide/sax.md)
+- **Plotting** in one publication style
 
 ## Quick Example
 
@@ -68,11 +68,15 @@ Or using uv (recommended):
 uv add hyperbolic-optics
 ```
 
+The JAX solvers and gdsfactory integration are extras:
+`pip install "hyperbolic-optics[jax]"` or `"hyperbolic-optics[gdsfactory]"`.
+
 ## Next Steps
 
 - [Installation Guide](getting-started/installation.md) - Detailed installation instructions
 - [Quick Start](getting-started/quickstart.md) - Get up and running quickly
 - [User Guide](user-guide/concepts.md) - Learn about core concepts
+- [gdsfactory Integration](user-guide/gdsfactory.md) - PDK stacks, metasurfaces and SAX models
 - [API Reference](api/structure.md) - Detailed API documentation
 - [Examples](examples/basic.md) - See more examples
 

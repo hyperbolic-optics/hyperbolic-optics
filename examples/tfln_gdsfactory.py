@@ -4,9 +4,9 @@
 Stacks are read from the PDK's LayerStack (https://github.com/Luxtelligence/lxt_pdk_gf)
 in a slab region, under its rib waveguide and under a partially etched line
 grating. The PDK does not record the crystal cut; this assumes x-cut
-(``Oriented("LiNbO3", x_cut(angle))``). The panels show effects only a crystal
-produces: p→s conversion of the slab, the Mueller element M₂₃, and a grating's
-−1 order for the optic axis across or along the ridges.
+(``Oriented("LiNbO3", x_cut(angle))``). The figures show effects only a crystal
+produces: (a) p→s conversion by the slab, and (b) a grating's −1 order with
+the optic axis across or along the ridges.
 
 Run:  uv run --with lnoi400 python examples/tfln_gdsfactory.py
 """
@@ -25,6 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
+from hyperbolic_optics import plots  # noqa: E402
 from hyperbolic_optics.integrations import gdsfactory as hog  # noqa: E402
 
 OUT = Path(__file__).parent / "output"
@@ -46,20 +47,10 @@ def grating_on_slab(period_um: float = 1.2, n_periods: int = 12) -> gf.Component
     return component
 
 
-def _style(ax):
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color("#6b6a64")
-    ax.tick_params(colors="#6b6a64", labelcolor="#1f1f1e", labelsize=8)
-
-
 def main():
     OUT.mkdir(exist_ok=True)
     lnoi400.PDK.activate()
     layer_stack = lnoi400.PDK.layer_stack
-    ink, blue, orange = "#1f1f1e", "#2a78d6", "#eb6834"
 
     # The PDK's own rib waveguide, read at its centre and beside the ridge.
     rib = lnoi400.PDK.get_component("straight_rwg1000")
@@ -69,80 +60,53 @@ def main():
         layers = ", ".join(f"{layer.name} {layer.thickness_um:g} µm" for layer in column.layers)
         print(f"straight_rwg1000, {label}: {layers} | {column.exit}")
 
-    # --- (a, b): the slab region, beside the grating --------------------------
+    # --- (a): the slab region, beside the grating -----------------------------
     cell = grating_on_slab()
     in_slab = (-2.0, 10.0)
-    azimuths = np.linspace(0.0, 180.0, 61)
-    angles = np.linspace(0.0, 75.0, 61)
+    azimuths = np.linspace(0.0, 180.0, 121)
+    angles = np.linspace(0.0, 75.0, 121)
     materials = {"ln": hog.Oriented("LiNbO3", CUT(0.0))}
     slab, planar = hog.simulate_stack(
         cell, layer_stack, in_slab, [WAVELENGTH], angles, azimuths, materials=materials
     )
     conversion = planar.R[0, :, :, 1, 0]  # [angle, azimuth], p in -> s out
-    m23 = planar.mueller()[0, np.argmin(np.abs(angles - 45.0)), :, 1, 2]
 
-    # --- (c): the grating, etched into the PDK stack, for two orientations ----
-    # at 30°, the −1 order propagates in air once |sin 30° − λ/Λ| < 1, i.e. Λ > 1.03 µm
-    periods = np.linspace(1.05, 2.0, 120)  # the guided-mode resonances are sharp
+    # --- (b): the grating, etched into the PDK stack, for two orientations ----
+    # at 30°, the −1 order propagates in air once |sin 30° − λ/Λ| < 1, i.e. Λ > 1.03 µm;
+    # the fringes are Fabry–Pérot in the PDK's thick oxides (converged at 25 orders)
+    periods = np.linspace(1.05, 2.0, 381)
     first_order = {}
     for label, axis in (("axis across the ridges", 0.0), ("axis along the ridges", 90.0)):
         oriented = {"ln": hog.Oriented("LiNbO3", CUT(axis))}
-        curves = {"p": [], "s": []}
+        curve = []
         for period in periods:
             _, stack, response = hog.simulate_grating(
                 grating_on_slab(period_um=float(period)), "LN_RIDGE", layer_stack,
                 [WAVELENGTH], [30.0], max_order=12, materials=oriented,
             )  # fmt: skip
-            minus_one = response.order(-1)
-            for index, pol in enumerate("ps"):
-                curves[pol].append(float(response.R[0, 0, minus_one, :, index].sum()))
-        first_order[label] = curves
+            # unpolarized: the mean over p and s in, summed over the outgoing pair
+            curve.append(float(response.R[0, 0, response.order(-1)].sum() / 2))
+        first_order[label] = curve
     print("grating stack:", [(layer.name, layer.thickness_um) for layer in stack.layers])
 
-    # --- figure ---------------------------------------------------------------
-    fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.4), constrained_layout=True)
-    ax = axes[0]
-    _style(ax)
-    image = ax.pcolormesh(azimuths, angles, conversion, cmap="Blues", shading="auto")
-    fig.colorbar(image, ax=ax, label="p→s reflectance")
-    ax.set_title("(a) slab region: p→s conversion", fontsize=9, color=ink, loc="left")
-    ax.set_xlabel("in-plane rotation of the optic axis (°)", fontsize=9, color=ink)
-    ax.set_ylabel("angle of incidence (°)", fontsize=9, color=ink)
+    # --- figures --------------------------------------------------------------
+    plots.CONFIG["PLOT"]["SAVE_PATH"] = OUT
+    plots.plot_map(azimuths, angles, conversion, r"Optic-axis rotation ($^\circ$)",
+                   ylabel=r"Angle of incidence ($^\circ$)", colorbar_label="p→s reflectance",
+                   vmax=0.002, cmap="PuRd", save_name="tfln_slab_conversion")  # fmt: skip
 
-    ax = axes[1]
-    _style(ax)
-    ax.grid(True, color="#e4e3dd", linewidth=0.6)
-    ax.plot(azimuths, m23, color=blue, linewidth=2)
-    ax.axhline(0.0, color="#6b6a64", linewidth=0.8)
-    ax.set_title("(b) Mueller M₂₃ at 45° (zero if isotropic)", fontsize=9, color=ink, loc="left")
-    ax.set_xlabel("in-plane rotation of the optic axis (°)", fontsize=9, color=ink)
-    ax.set_ylabel("M₂₃ (reflection)", fontsize=9, color=ink)
-
-    ax = axes[2]
-    _style(ax)
-    ax.grid(True, color="#e4e3dd", linewidth=0.6)
-    for (label, curves), style in zip(first_order.items(), ("-", "--"), strict=True):
-        for pol, color in (("p", blue), ("s", orange)):
-            ax.plot(periods, curves[pol], color=color, linestyle=style, linewidth=2,
-                    label=f"{pol} in, {label}")  # fmt: skip
-    ax.set_title("(c) LN_RIDGE grating: −1 order reflected into air, 30°", fontsize=9,
-                 color=ink, loc="left")  # fmt: skip
-    ax.set_xlabel("grating period (µm)", fontsize=9, color=ink)
-    ax.set_ylabel("diffraction efficiency", fontsize=9, color=ink)
-    ax.legend(frameon=False, fontsize=8)
-
-    fig.suptitle(
-        "Luxtelligence LNOI400 PDK at 1550 nm: stacks read from the PDK LayerStack, "
-        "x-cut LiNbO₃ assumed",
-        fontsize=10, color=ink, x=0.01, ha="left",
-    )  # fmt: skip
-    fig.savefig(OUT / "tfln_gdsfactory.png", dpi=160)
+    fig, ax = plots.styled_axes("b")
+    for (label, curve), shade in zip(first_order.items(), (0.85, 0.5), strict=True):
+        ax.plot(periods, curve, color=plt.get_cmap("PuRd")(shade), linewidth=2, label=label)
+    ax.set_xlabel(r"Grating period ($\mu$m)")
+    ax.set_ylabel(r"$-1$ order reflected at 30$^\circ$")
+    ax.legend(frameon=False, fontsize=14, loc="upper right")
+    fig.savefig(OUT / "tfln_grating.png", dpi=300, bbox_inches="tight")
     print("slab column:", [(layer.name, layer.thickness_um) for layer in slab.layers], slab.exit)
     peak = np.unravel_index(np.argmax(conversion), conversion.shape)
     print(f"max p→s conversion {conversion.max():.4f} at {angles[peak[0]]:.0f}°, "
           f"axis rotated {azimuths[peak[1]]:.0f}°")  # fmt: skip
-    print(f"|M23| up to {np.abs(m23).max():.4f} at 45°")
-    print(f"Figure: {OUT / 'tfln_gdsfactory.png'}")
+    print(f"Figures: {OUT}/tfln_slab_conversion.png, tfln_grating.png")
 
 
 if __name__ == "__main__":

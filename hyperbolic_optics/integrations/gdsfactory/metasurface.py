@@ -318,7 +318,7 @@ def metasurface_component(
     lattice_um: tuple[tuple[float, float], tuple[float, float]],
     rotations_rad=None,
     *,
-    rotate_materials: bool = True,
+    rotate_materials: bool = False,
 ) -> gf.Component:
     """A metasurface: the cell ``cells[k]`` at each site ``sites_um[k]``.
 
@@ -334,9 +334,9 @@ def metasurface_component(
         lattice_um: ``(a1, a2)``: the lattice the cells were designed on; an
             unpatterned level is drawn as the cell's footprint.
         rotations_rad: A turn of each site's cell about its centre ``[K]``.
-        rotate_materials: Turn the crystals with each reference (the default,
-            e.g. placed flakes). False turns only the mask polygons, preserving
-            the wafer axes and each layer's explicit crystal orientation.
+        rotate_materials: Turn the crystals with each reference too, as for
+            placed flakes. By default only the mask turns: a pattern etched
+            into a wafer keeps the wafer's crystal axes, as PDK-drawn cells do.
             Stored in each cell's metadata for GDS read-back.
 
     Returns:
@@ -541,12 +541,12 @@ def cell_sax_model(
     return model
 
 
-def turned(cell: VerticalStack, angle_rad, *, rotate_materials: bool = True) -> VerticalStack:
+def turned(cell: VerticalStack, angle_rad, *, rotate_materials: bool = False) -> VerticalStack:
     """Turn a cell's polygons, optionally turning its crystals too (traceable).
 
-    The default rotates the whole cell, suitable for a placed crystal flake.
-    ``rotate_materials=False`` models a mask turned on a fixed wafer: material
-    and background tensors retain their cuts and per-layer orientations.
+    By default only the mask turns, as for a pattern etched into a wafer:
+    material and background tensors keep their cuts and orientations.
+    ``rotate_materials=True`` turns the crystals too, as for a placed flake.
     Half-spaces and the periodic lattice are unchanged in either case.
     """
     import jax.numpy as jnp

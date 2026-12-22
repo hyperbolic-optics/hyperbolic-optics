@@ -3,6 +3,7 @@
 Needs the ``gdsfactory`` extra and an active PDK; see the gdsfactory user guide.
 """
 
+from hyperbolic_optics.integrations.gdsfactory.cross_section import GuideSection, guide_section
 from hyperbolic_optics.integrations.gdsfactory.geometry import (
     LineGrating,
     extract_line_grating,
@@ -35,12 +36,12 @@ from hyperbolic_optics.integrations.gdsfactory.simulate import (
     CrossedGratingResponse,
     GratingResponse,
     PlanarResponse,
+    crossed_grating_response,
+    grating_response,
     simulate_crossed_grating,
     simulate_grating,
     simulate_stack,
-    solve_crossed_grating,
-    solve_grating,
-    solve_stack,
+    stack_response,
     stack_sax_model,
 )
 from hyperbolic_optics.integrations.gdsfactory.sparameters import (
@@ -60,6 +61,8 @@ __all__ = [
     "CrossedGratingResponse",
     "DEFAULT_MATERIALS",
     "GratingResponse",
+    "GuideSection",
+    "guide_section",
     "LineGrating",
     "MaterialSpec",
     "Oriented",
@@ -85,9 +88,9 @@ __all__ = [
     "simulate_crossed_grating",
     "simulate_grating",
     "simulate_stack",
-    "solve_crossed_grating",
-    "solve_grating",
-    "solve_stack",
+    "crossed_grating_response",
+    "grating_response",
+    "stack_response",
     "stack_sax_model",
     "turned",
     "vertical_stack",

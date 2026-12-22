@@ -16,7 +16,11 @@ from hyperbolic_optics import bcm
 
 __all__ = [
     "PORTS",
+    "fiber_joint_model",
+    "guided_grating_model",
+    "phase_shifter_model",
     "planar_model",
+    "push_pull_model",
     "sdict",
     "structure_sdict",
     "structure_smatrix",
@@ -167,3 +171,126 @@ def structure_sdict(structure) -> dict[tuple[str, str], jnp.ndarray]:
     as a SAX model with ``lambda: structure_sdict(structure)``.
     """
     return sdict(structure_smatrix(structure))
+
+
+def phase_shifter_model(neff: float, dn_dV: float, wavelength_um: float):
+    """Reciprocal single-mode SAX model at a fixed reference wavelength.
+
+    Use the effective index and its voltage derivative from a verified
+    mode solve. Assumes lossless matched ports and small-signal operation.
+    The applied voltage is the differential voltage between the rails.
+    """
+    import math
+
+    if (
+        not all(math.isfinite(x) for x in (neff, dn_dV, wavelength_um))
+        or wavelength_um <= 0
+        or neff <= 0
+    ):
+        raise ValueError("Supply finite parameters, positive index and positive wavelength")
+
+    def model(length_um=10.0, voltage=0.0):
+        phase = (
+            2
+            * jnp.pi
+            * jnp.asarray(length_um)
+            * (neff + dn_dV * jnp.asarray(voltage))
+            / wavelength_um
+        )
+        transmission = jnp.exp(1j * phase)
+        return {("o1", "o2"): transmission, ("o2", "o1"): transmission}
+
+    return model
+
+
+def push_pull_model(lower, upper, wavelength_um):
+    """Ideal balanced Mach-Zehnder with two signed (neff, dn_dV) pairs.
+
+    Drive both arms with the same signal voltage. Opposite signs belong
+    in the simulated derivatives. A static upper-arm bias in radians
+    represents any differential phase outside the active length.
+    The two 50:50 splitters are inverse lossless transformations.
+    Ports o1,o2 are inputs and o3,o4 outputs for forward incidence.
+    """
+    bottom = phase_shifter_model(*lower, wavelength_um)
+    top = phase_shifter_model(*upper, wavelength_um)
+
+    def model(length_um=1000.0, voltage=0.0, bias_rad=0.0):
+        a = bottom(length_um, voltage)["o1", "o2"]
+        b = top(length_um, voltage)["o1", "o2"] * jnp.exp(1j * jnp.asarray(bias_rad))
+        same, cross = (a + b) / 2, (a - b) / 2
+        forward = {
+            ("o1", "o3"): same,
+            ("o2", "o4"): same,
+            ("o1", "o4"): cross,
+            ("o2", "o3"): cross,
+        }
+        return {**forward, **{(j, i): v for (i, j), v in forward.items()}}
+
+    return model
+
+
+def guided_grating_model(wavelengths_um, matrices):
+    """Interpolate passive two-port samples from coupling.guided_matrix.
+
+    Interpolation is linear in complex amplitude and returns NaN outside
+    the sampled range. Resolve propagation phase before interpolating.
+    """
+    import numpy as np
+
+    wl = np.asarray(wavelengths_um, dtype=float)
+    data = np.asarray(matrices, dtype=complex)
+    if (
+        wl.ndim != 1
+        or wl.size < 2
+        or not np.isfinite(wl).all()
+        or wl[0] <= 0
+        or np.any(np.diff(wl) <= 0)
+        or data.shape != (len(wl), 2, 2)
+        or not np.isfinite(data).all()
+    ):
+        raise ValueError("Expected increasing wavelengths and finite [N,2,2] matrices")
+    if np.any(np.linalg.norm(data, ord=2, axis=(-2, -1)) > 1 + 1e-6):
+        raise ValueError("Expected passive guided scattering matrices")
+    samples = jnp.asarray(data)
+    grid = jnp.asarray(wl)
+    center = float(wl[len(wl) // 2])
+
+    def model(wl=center):
+        return {
+            (f"o{i + 1}", f"o{j + 1}"): jnp.interp(
+                wl, grid, samples[:, j, i], left=jnp.nan, right=jnp.nan
+            )
+            for i in range(2)
+            for j in range(2)
+        }
+
+    return model
+
+
+def fiber_joint_model(matrix, ports):
+    """A fixed-wavelength SAX model for a reduced butt-joint scattering matrix.
+
+    Supply the guided submatrix [out,in] and a unique name for each channel.
+    Each channel is a separate port. Omitted channels are matched loads.
+    """
+    import numpy as np
+
+    ports = tuple(ports)
+    data = np.asarray(matrix, dtype=complex)
+    if (
+        len(ports) < 2
+        or not all(isinstance(p, str) and p for p in ports)
+        or len(set(ports)) != len(ports)
+        or data.shape != (len(ports), len(ports))
+        or not np.isfinite(data).all()
+    ):
+        raise ValueError("Supply a finite square matrix and unique channel names")
+    if np.linalg.norm(data, 2) > 1 + 1e-6 or not np.allclose(data, data.T, atol=1e-7, rtol=0):
+        raise ValueError("Expected a passive reciprocal joint")
+    s = jnp.asarray(data)
+
+    def model():
+        return {(src, dst): s[j, i] for i, src in enumerate(ports) for j, dst in enumerate(ports)}
+
+    return model

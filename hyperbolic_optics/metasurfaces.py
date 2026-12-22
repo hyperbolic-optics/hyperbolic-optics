@@ -8,6 +8,7 @@ Layouts: :func:`hyperbolic_optics.integrations.gdsfactory.metasurface_component`
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 
 import jax
 import jax.numpy as jnp
@@ -46,7 +47,7 @@ def cell_library(
             counts); pad with zero-thickness layers to vary the number of layers.
         parameters: A batch ``[P, ...]`` (an array, or a pytree of arrays with a
             common leading axis).
-        lattice: A :class:`~hyperbolic_optics.rcwa2d.Lattice` or ``(Λx, Λy)``.
+        lattice: A :class:`~hyperbolic_optics.rcwa2d.Lattice` or ``(Λx, Λy)``, concrete.
         batch_size: Cells solved at once (``jax.lax.map``); all at once if omitted.
         wavelength_um, eps_incident, eps_exit, max_order, **kwargs: As in
             :func:`hyperbolic_optics.rcwa2d.solve_crossed_grating`.
@@ -54,19 +55,28 @@ def cell_library(
     Returns:
         ``t`` ``[P, 2, 2]`` (``[out, in]``, x/p and y/s), whose
         ``|t|²·n_exit/n_incident`` is the transmitted power. Differentiable in
-        ``parameters``.
+        ``parameters``. Compiled once per ``cell`` function (and lattice,
+        orders, options): reuse the same function to skip recompilation.
     """
+    parameters = jax.tree.map(jnp.asarray, parameters)
+    size = jax.tree.leaves(parameters)[0].shape[0]
+    lattice = lattice if isinstance(lattice, rcwa2d.Lattice) else tuple(lattice)
+    options = tuple(sorted(kwargs.items()))
+    return _library(cell, parameters, lattice, wavelength_um, eps_incident, eps_exit,
+                    tuple(max_order), batch_size or size, options)  # fmt: skip
 
+
+@partial(jax.jit, static_argnames=("cell", "lattice", "max_order", "batch_size", "options"))
+def _library(cell, parameters, lattice, wavelength_um, eps_incident, eps_exit, max_order,
+             batch_size, options):  # fmt: skip
     def one(p):
         result = rcwa2d.solve_crossed_grating(
-            cell(p), lattice, wavelength_um, 0.0, eps_incident, eps_exit, max_order, **kwargs
+            cell(p), lattice, wavelength_um, 0.0, eps_incident, eps_exit, max_order, **dict(options)
         )
         zeroth = int(np.flatnonzero((result.orders == 0).all(axis=1))[0])
         return result.t[zeroth]
 
-    parameters = jax.tree.map(jnp.asarray, parameters)
-    size = jax.tree.leaves(parameters)[0].shape[0]
-    return jax.lax.map(jax.jit(one), parameters, batch_size=batch_size or size)
+    return jax.lax.map(one, parameters, batch_size=batch_size)
 
 
 def choose_cells(target_phase, library_t, polarization=(1.0, 0.0), analyzer=None):
