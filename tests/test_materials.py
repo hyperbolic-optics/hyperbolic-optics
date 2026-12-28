@@ -2,6 +2,9 @@
 Tests for material classes and permittivity calculations.
 """
 
+from functools import partial
+from unittest.mock import patch
+
 import numpy as np
 import pytest
 
@@ -20,7 +23,16 @@ from hyperbolic_optics.materials import (
     SiliconCarbide,
     create_material,
     list_materials,
+    load_material_parameters,
 )
+
+
+def test_material_parameters_with_gbk_default_encoding():
+    """Simulate a Windows locale that cannot decode the UTF-8 catalogue."""
+    with patch("hyperbolic_optics.materials.open", partial(open, encoding="gbk")):
+        materials = load_material_parameters()
+
+    assert materials["uniaxial_materials"]["quartz"]["name"] == "Quartz"
 
 
 class TestUniaxialMaterials:
