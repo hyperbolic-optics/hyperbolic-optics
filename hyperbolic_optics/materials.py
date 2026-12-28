@@ -25,7 +25,7 @@ def load_material_parameters() -> dict[str, Any]:
         The configuration file is located at hyperbolic_optics/material_params.json
     """
     config_path = Path(__file__).parent / "material_params.json"
-    with open(config_path, "r") as f:
+    with open(config_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
