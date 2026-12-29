@@ -103,6 +103,7 @@ class Jones:
             self.incident_jones = self.rotator(np.degrees(alpha)) @ base
         else:
             raise ValueError(f"Unsupported polarization type: {polarization_type}")
+        self.jones_vector = None
 
     # -- 2x2 component matrices ----------------------------------------------
 
@@ -197,6 +198,7 @@ class Jones:
             self.optical_components.append(self.rotator(*args))
         else:
             raise ValueError(f"Unsupported optical component type: {component_type}")
+        self.jones_vector = None
 
     # -- output state and derived quantities ---------------------------------
 

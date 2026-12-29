@@ -29,6 +29,9 @@ regimes 0.3.0 got wrong; the affected regimes are named in each entry.
 
 ### Fixed
 
+- Jones and Mueller getters now recompute the output after a change to
+  the incident polarization or the addition of an optical component (#67).
+
 - The crossed-grating normal field now follows the area centroid of the
   pattern. A change of cell origin previously shifted the sampling grid
   relative to the polygons and could substantially change resonant powers.
