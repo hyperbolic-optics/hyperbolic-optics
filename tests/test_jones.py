@@ -141,6 +141,26 @@ class TestJonesMuellerBridge:
 
 
 class TestOpticalComponents:
+    @pytest.mark.parametrize("solver", [Jones, Mueller])
+    def test_output_updates_after_changing_polarization(self, solver):
+        optics = solver(Structure())
+        optics.set_incident_polarization("linear", angle=0)
+        optics.add_optical_component("linear_polarizer", 0)
+        assert optics.get_stokes_parameters()["S0"] == pytest.approx(1.0)
+
+        optics.set_incident_polarization("linear", angle=45)
+        assert optics.get_stokes_parameters()["S0"] == pytest.approx(0.5)
+
+    @pytest.mark.parametrize("solver", [Jones, Mueller])
+    def test_output_updates_after_adding_component(self, solver):
+        optics = solver(Structure())
+        optics.set_incident_polarization("linear", angle=0)
+        optics.add_optical_component("linear_polarizer", 0)
+        assert optics.get_stokes_parameters()["S0"] == pytest.approx(1.0)
+
+        optics.add_optical_component("linear_polarizer", 90)
+        assert optics.get_stokes_parameters()["S0"] == pytest.approx(0.0, abs=1e-12)
+
     def test_crossed_polarizers_extinguish(self):
         # polarizer(0) then polarizer(90) -> zero transmission
         jones = Jones(_simple([_CALCITE]))

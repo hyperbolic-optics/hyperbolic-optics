@@ -115,6 +115,7 @@ class Mueller:
             self.incident_stokes = self._elliptical_polarization(alpha, ellipticity)
         else:
             raise ValueError(f"Unsupported polarization type: {polarization_type}")
+        self.stokes_parameters = None
 
     def _linear_polarization(self, angle: float) -> np.ndarray:
         """Create Stokes vector for linear polarization at specified angle.
@@ -502,6 +503,7 @@ class Mueller:
             self.optical_components.append(self.half_wave_plate(*args))
         else:
             raise ValueError(f"Unsupported optical component type: {component_type}")
+        self.stokes_parameters = None
 
     def calculate_stokes_parameters(self) -> np.ndarray:
         """Calculate output Stokes parameters after all optical components.
